@@ -222,6 +222,14 @@
             color: #f5f5f5 !important;
         }
 
+    
+        #map, .leaflet-container {
+            min-height: 300px;
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+        }
+
     </style>
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
@@ -1998,5 +2006,62 @@
             refreshIcons();
         })();
 </script>
+
+<script>
+(function ensureLadeStierMap() {
+    const VIENNA = [48.2082, 16.3738];
+    function findMapContainer() {
+        return document.getElementById('map') || document.querySelector('[id*="map"]') || document.querySelector('.leaflet-container');
+    }
+    function tryInitOrRepair() {
+        const el = findMapContainer();
+        if (!el) return;
+        if (el.clientHeight < 120) {
+            el.style.minHeight = '320px';
+        }
+        if (window.L && typeof window.L.map === 'function') {
+            if (!window.__ladestierMap && !el._leaflet_id) {
+                try {
+                    const m = L.map(el, { zoomControl: true }).setView(VIENNA, 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(m);
+                    window.__ladestierMap = m;
+                    window.map = m;
+                } catch (e) {
+                    console.warn('LadeStier map fallback init error:', e);
+                }
+            }
+            const activeMap = window.map || window.__ladestierMap;
+            if (activeMap && typeof activeMap.invalidateSize === 'function') {
+                try { activeMap.invalidateSize(); } catch {}
+            }
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons(); } catch {}
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(tryInitOrRepair, 120);
+        setTimeout(tryInitOrRepair, 600);
+        const el = findMapContainer();
+        if (el && typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => tryInitOrRepair());
+            ro.observe(el);
+        }
+    });
+    window.addEventListener('load', () => {
+        setTimeout(tryInitOrRepair, 150);
+        setTimeout(tryInitOrRepair, 900);
+    });
+    window.addEventListener('pageshow', () => setTimeout(tryInitOrRepair, 200));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(tryInitOrRepair, 200);
+    });
+})();
+</script>
+
 </body>
 </html>

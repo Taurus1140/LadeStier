@@ -2102,7 +2102,7 @@
 
     // 2. Dark Mode full-surface coverage
     const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v48-dark-fix';
+    darkStyle.id = 'ladestier-v49-dark-fix';
     darkStyle.textContent = `
         html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
         html.dark main, html.dark section, html.dark aside, html.dark article,
@@ -2128,7 +2128,7 @@
             border-color: #FFD600 !important;
         }
     `;
-    if (!document.getElementById('ladestier-v48-dark-fix')) {
+    if (!document.getElementById('ladestier-v49-dark-fix')) {
         document.head.appendChild(darkStyle);
     }
 
@@ -2438,26 +2438,86 @@
 </script>
 
 
-<script>
-(function ladestierV48StartInputClear() {
-    const startInput = document.getElementById('start-point-input');
-    if (!startInput) return;
 
-    function isGpsPlaceholderText(val) {
+
+<script>
+(function ladestierV49StartAndReload() {
+    const startInput = document.getElementById('start-point-input');
+    const clearBtn = document.getElementById('btn-clear-route');
+
+    function isGpsText(val) {
         const v = (val || '').trim().toLowerCase();
-        return v === 'aktueller standort (gps)' || v === 'aktueller standort' || v.startsWith('standort (');
+        return (
+            v === 'aktueller standort (gps)' ||
+            v === 'aktueller gps standort' ||
+            v === 'aktueller gps-standort' ||
+            v === 'aktueller standort' ||
+            v.startsWith('standort (')
+        );
     }
 
-    function clearIfGpsPlaceholder() {
-        if (isGpsPlaceholderText(startInput.value)) {
+    function clearStartGpsText(e) {
+        if (!startInput) return;
+        startInput.placeholder = 'Aktueller Standort (GPS)';
+        if (isGpsText(startInput.value)) {
             startInput.dataset.gpsCleared = '1';
             startInput.value = '';
+            startInput.setAttribute('value', '');
         }
     }
 
-    startInput.addEventListener('pointerdown', clearIfGpsPlaceholder, true);
-    startInput.addEventListener('focus', clearIfGpsPlaceholder, true);
-    startInput.addEventListener('click', clearIfGpsPlaceholder, true);
+    if (startInput) {
+        // Convert initial value into placeholder if it's already GPS text
+        if (isGpsText(startInput.value)) {
+            startInput.value = '';
+            startInput.placeholder = 'Aktueller Standort (GPS)';
+            startInput.dataset.gpsCleared = '1';
+        }
+        ['pointerdown', 'mousedown', 'touchstart', 'focus', 'click'].forEach((evName) => {
+            startInput.addEventListener(evName, clearStartGpsText, true);
+        });
+        // Also watch if an external script sets startInput.value back to GPS text while focused/cleared
+        const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        if (desc && desc.set && !startInput.__v49Patched) {
+            startInput.__v49Patched = true;
+            Object.defineProperty(startInput, 'value', {
+                configurable: true,
+                get: function() { return desc.get.call(this); },
+                set: function(v) {
+                    if (this.dataset.gpsCleared === '1' && isGpsText(v)) {
+                        return desc.set.call(this, '');
+                    }
+                    return desc.set.call(this, v);
+                }
+            });
+        }
+    }
+
+    if (clearBtn && startInput) {
+        clearBtn.addEventListener('click', () => {
+            delete startInput.dataset.gpsCleared;
+        }, true);
+    }
+
+    // Hard System Reload helper (unregisters SW, clears caches, clears sessionStorage route lock, reloads with cache-buster)
+    window.ladestierHardReload = async function() {
+        try { sessionStorage.clear(); } catch {}
+        try {
+            if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((r) => r.unregister()));
+            }
+        } catch {}
+        try {
+            if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+        } catch {}
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', '49-' + Date.now());
+        window.location.replace(url.toString());
+    };
 })();
 </script>
 

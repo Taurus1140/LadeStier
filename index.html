@@ -201,8 +201,7 @@
         body.dark .leaflet-control-attribution a {
             color: #FFD600 !important;
         }
-
-    </style>
+</style>
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
 
@@ -300,8 +299,7 @@
                 </button>
             </div>
         </section>
-
-        <section id="top-recommendation-container" class="mb-1"></section>
+                <section id="top-recommendation-container" class="mb-1"></section>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7 order-1 lg:order-2 lg:sticky lg:top-[84px] z-20">
@@ -993,6 +991,29 @@
             return `hpc200_${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
         }
 
+        function renderFastPoiInlineHtml(s) {
+            const key = getPoiCacheKey(s.lat, s.lng);
+            const entry = poiCache.get(key);
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Fast Food Raststation Tankstelle ' + s.lat + ',' + s.lng)}`;
+            const mapsLink = `<a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[10px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
+            if (!entry) {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">🍔 · 🛣️ · ⛽ 200 m… ${mapsLink}</span>`;
+            }
+            if (entry.status === 'error') {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">200 m: ungeprüft ${mapsLink}</span>`;
+            }
+            if (!entry.items || entry.items.length === 0) {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">200 m: kein OSM-Treffer ${mapsLink}</span>`;
+            }
+            const iconMap = { fast_food: '🍔', rest_area: '🛣️', fuel: '⛽' };
+            const badges = entry.items.slice(0, 3).map(it => {
+                const ic = iconMap[it.category] || '📍';
+                const namePart = it.name ? ` ${escapeHtml(it.name)}` : '';
+                return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-neutral-100 border border-neutral-200 text-[#0A0A0A] font-medium">${ic}${namePart} (${it.distanceM} m)</span>`;
+            }).join('');
+            return `<span class="inline-flex flex-wrap items-center gap-1 text-[10px]">${badges}${mapsLink}</span>`;
+        }
+
         function renderPoiSummaryHtml(entry, lat, lon) {
             const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Fast Food Raststation Tankstelle ' + lat + ',' + lon)}`;
             const mapsLink = `<a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
@@ -1300,6 +1321,21 @@
                 if (state.onlyFree && !(Number(s.free) > 0)) return false;
                 return true;
             });
+            const fastForPrefetch = baseFiltered
+                .filter(s => s.powerKw >= 100)
+                .slice(0, 6)
+                .filter(s => {
+                    const c = poiCache.get(getPoiCacheKey(s.lat, s.lng));
+                    return !c || (Date.now() - c.ts) >= POI_TTL_MS;
+                });
+            if (isFastView && fastForPrefetch.length && !window.__poiPrefetchRunning) {
+                window.__poiPrefetchRunning = true;
+                Promise.allSettled(fastForPrefetch.map(s => queryNearbyPoiData(s.lat, s.lng))).finally(() => {
+                    window.__poiPrefetchRunning = false;
+                    renderAll();
+                });
+            }
+
             let filtered = baseFiltered;
             if (isFastView && state.poiFilter !== 'all') {
                 const needQuery = baseFiltered
@@ -1361,7 +1397,7 @@
                             <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(s.address)}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 ${getFeeWarningBadge(s.provider)}
-                                ${s.powerKw >= 100 ? `<button type="button" onclick="event.stopPropagation(); fetchNearbyPoi('${escapeHtml(s.id)}', ${Number(s.lat)}, ${Number(s.lng)}, this.nextElementSibling);" class="text-[10px] font-semibold px-2 py-0.5 rounded border border-neutral-300 bg-neutral-50 text-[#0A0A0A] hover:bg-neutral-100">200 m: Fast Food / Rast / Tank</button><span class="inline-flex items-center"></span>` : ''}
+                                ${s.powerKw >= 100 ? renderFastPoiInlineHtml(s) : ''}
                             </div>
                             ${state.showRawOperator ? `<p class="text-[10px] font-mono text-neutral-400 mt-0.5">operator: ${escapeHtml(s.rawOperator || '–')}</p>` : ''}
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
@@ -1622,5 +1658,6 @@
             requestGeolocation(false);
         });
     </script>
+
 </body>
 </html>

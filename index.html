@@ -252,10 +252,10 @@
                         <span id="data-freshness-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-700">Stand: –</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button id="btn-no-time" type="button" title="Keine Zeit: Schnellladen (≥100 kW) &amp; Top-1 mit max. 2 km Umweg"
+                        <button id="btn-free-only" type="button" title="Nur Stationen mit mindestens 1 freien Stecker anzeigen"
                                 class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
-                            <i data-lucide="timer-off" class="w-3 h-3 text-amber-600"></i>
-                            KEINE ZEIT
+                            <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                            FREI
                         </button>
                         <button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
                                 class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
@@ -543,7 +543,7 @@
             radiusKm: 10,
             speedFilter: 'all',
             onlyFavorites: false,
-            noTimeMode: false,
+            onlyFree: false,
             showRawOperator: localStorage.getItem('ladestier_show_raw_op_v1') === '1',
             lastUpdatedTs: null,
             lastSourceLabel: 'Demo',
@@ -857,6 +857,19 @@
             fetchChargingStations(true);
         }
 
+        function getFeeWarningBadge(provider) {
+            if (provider === 'wien_energie') {
+                return '<span class="text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded" title="Tarif/Blockiergebühr im Info-Modal &amp; Anbieter-App prüfen">Tarif prüfen (Direkt)</span>';
+            }
+            if (provider === 'smatrics' || provider === 'electra') {
+                return '<span class="text-[10px] font-medium bg-orange-50 text-orange-800 border border-orange-200 px-2 py-0.5 rounded" title="Partner-Tarif / mögliche Blockiergebühr vorab prüfen">Partner-Tarif / Blockiergebühr prüfen</span>';
+            }
+            if (provider === 'roaming') {
+                return '<span class="text-[10px] font-medium bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded" title="Roaming-/Ad-hoc-Zuschläge &amp; Blockiergebühren möglich (keine Live-Tarifdaten)">Roaming / Blockiergebühr möglich</span>';
+            }
+            return '<span class="text-[10px] font-medium bg-neutral-100 text-neutral-700 border border-neutral-300 px-2 py-0.5 rounded" title="Kein Live-Tarif hinterlegt; Ad-hoc- &amp; Blockiergebühr vor Ort prüfen">Ad-hoc / Gebühr prüfen</span>';
+        }
+
         function getRecommendedCardLabel(provider) {
             if (provider === 'wien_energie') return 'Karte: Wien Energie';
             if (provider === 'smatrics') return 'Karte: EnBW';
@@ -870,6 +883,44 @@
             const mins = Math.max(0, Math.floor((Date.now() - state.lastUpdatedTs) / 60000));
             const ageText = mins === 0 ? 'gerade eben' : `vor ${mins} Min.`;
             return `${state.lastSourceLabel} · ${ageText}`;
+        }
+
+        const poiCache = new Map();
+        async function fetchNearbyPoi(stationId, lat, lon, el) {
+            if (!el) return;
+            const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+            if (poiCache.has(key)) {
+                el.innerHTML = poiCache.get(key);
+                return;
+            }
+            el.innerHTML = '<span class="text-[11px] text-neutral-500">Suche WC &amp; Essen (OSM)…</span>';
+            const q = `[out:json][timeout:8];(node(around:250,${lat},${lon})[amenity~"toilets|cafe|restaurant|fast_food"];way(around:250,${lat},${lon})[amenity~"toilets|cafe|restaurant|fast_food"];);out center 12;`;
+            try {
+                const res = await fetch('https://overpass-api.de/api/interpreter', {
+                    method: 'POST',
+                    body: q
+                });
+                if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+                const data = await res.json();
+                const elements = Array.isArray(data.elements) ? data.elements : [];
+                const counts = { toilets: 0, food: 0 };
+                for (const item of elements) {
+                    const am = (item.tags && item.tags.amenity) || '';
+                    if (am === 'toilets') counts.toilets++;
+                    else counts.food++;
+                }
+                const parts = [];
+                parts.push(counts.toilets > 0 ? `WC: ja (${counts.toilets} in 250 m)` : 'WC: k. A.');
+                parts.push(counts.food > 0 ? `Essen/Kaffee: ja (${counts.food} in 250 m)` : 'Essen/Kaffee: k. A.');
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('WC Essen ' + lat + ',' + lon)}`;
+                const htmlOut = `<span class="text-[11px] text-neutral-700">${escapeHtml(parts.join(' · '))}</span> <a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
+                poiCache.set(key, htmlOut);
+                el.innerHTML = htmlOut;
+            } catch {
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('WC Essen ' + lat + ',' + lon)}`;
+                const fallback = `<span class="text-[11px] text-neutral-500">OSM aktuell nicht erreichbar.</span> <a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">In Maps prüfen</a>`;
+                el.innerHTML = fallback;
+            }
         }
 
         function getStatusVisual(s) {
@@ -919,13 +970,12 @@
                     };
                 })
                 .filter(s => {
-                    if (state.noTimeMode) return s.powerKw >= 100;
                     if (state.speedFilter === 'slow') return s.powerKw <= 22;
                     if (state.speedFilter === 'fast') return s.powerKw >= 100;
                     return true;
                 })
                 .filter(s => {
-                    if (hasRoute || state.noTimeMode) return s.detourKm !== null && s.detourKm <= 2;
+                    if (hasRoute) return s.detourKm !== null && s.detourKm <= 2;
                     return s.distance <= radiusKm;
                 });
 
@@ -1082,10 +1132,11 @@
             if (freshBadge) freshBadge.textContent = formatFreshnessText();
 
             let processed = processStations();
-            if (state.noTimeMode && processed.length) {
-                processed = [processed[0]];
-            }
-            const filtered = state.onlyFavorites ? processed.filter(s => s.isFav) : processed;
+            const filtered = processed.filter(s => {
+                if (state.onlyFavorites && !s.isFav) return false;
+                if (state.onlyFree && !(Number(s.free) > 0)) return false;
+                return true;
+            });
 
             renderFavoritesStrip();
             renderTopRecommendation(processed);
@@ -1117,6 +1168,11 @@
                             </div>
                             <h3 class="font-display font-bold text-[#0A0A0A] text-base sm:text-lg tracking-wide leading-snug">${escapeHtml(s.name)}</h3>
                             <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(s.address)}</p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                ${getFeeWarningBadge(s.provider)}
+                                <button type="button" onclick="event.stopPropagation(); fetchNearbyPoi('${escapeHtml(s.id)}', ${Number(s.lat)}, ${Number(s.lng)}, this.nextElementSibling);" class="text-[10px] font-semibold px-2 py-0.5 rounded border border-neutral-300 bg-neutral-50 text-[#0A0A0A] hover:bg-neutral-100">WC &amp; Essen</button>
+                                <span class="inline-flex items-center"></span>
+                            </div>
                             ${state.showRawOperator ? `<p class="text-[10px] font-mono text-neutral-400 mt-0.5">operator: ${escapeHtml(s.rawOperator || '–')}</p>` : ''}
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border font-semibold ${s.vis.badgeClass}">
@@ -1251,14 +1307,13 @@
                 });
             }
 
-            document.getElementById('btn-no-time').addEventListener('click', (e) => {
-                state.noTimeMode = !state.noTimeMode;
-                e.currentTarget.className = state.noTimeMode
-                    ? 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] transition flex items-center gap-1'
+            document.getElementById('btn-free-only').addEventListener('click', (e) => {
+                state.onlyFree = !state.onlyFree;
+                e.currentTarget.className = state.onlyFree
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-[#0A0A0A] bg-[#16A34A] text-white transition flex items-center gap-1'
                     : 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1';
                 renderAll();
-                fetchChargingStations(true);
-                showToast(state.noTimeMode ? '„Keine Zeit“-Modus aktiv (HPC · max. 2 km Umweg)' : '„Keine Zeit“-Modus beendet', 'info');
+                showToast(state.onlyFree ? 'Nur Stationen mit freien Steckern' : 'Alle Belegungsstufen sichtbar', 'info');
             });
 
             document.getElementById('btn-refresh').addEventListener('click', () => {

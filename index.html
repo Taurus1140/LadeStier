@@ -117,6 +117,91 @@
         body.dark-mode .border-\[\#0A0A0A\]:not(.logo-badge) { border-color: #FFD600 !important; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-track { background: #1F1F1F; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-thumb { background: #FFD600; }
+    
+        /* Dark-Mode Kontrast-Fixes für Karten, Badges, Buttons & Modals */
+        html.dark #stations-list article,
+        body.dark #stations-list article {
+            background-color: #171717 !important;
+            border-color: #3f3f46 !important;
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article h3,
+        body.dark #stations-list article h3 {
+            color: #ffffff !important;
+        }
+        html.dark #stations-list article p,
+        body.dark #stations-list article p {
+            color: #a3a3a3 !important;
+        }
+        html.dark #stations-list article button,
+        body.dark #stations-list article a,
+        body.dark #stations-list article a {
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article .bg-neutral-50,
+        html.dark #stations-list article .bg-white,
+        body.dark #stations-list article .bg-neutral-50,
+        body.dark #stations-list article .bg-white {
+            background-color: #262626 !important;
+            border-color: #525252 !important;
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article .bg-neutral-200,
+        body.dark #stations-list article .bg-neutral-200 {
+            background-color: #3f3f46 !important;
+            color: #fef08a !important;
+        }
+        html.dark #stations-list article .bg-\[\#F3F4F6\],
+        body.dark #stations-list article .bg-\[\#F3F4F6\] {
+            background-color: #27272a !important;
+            border-color: #525252 !important;
+            color: #e4e4e7 !important;
+        }
+        html.dark #data-freshness-badge,
+        body.dark #data-freshness-badge {
+            background-color: #27272a !important;
+            color: #e4e4e7 !important;
+            border: 1px solid #525252;
+        }
+        html.dark #btn-free-only,
+        html.dark #poi-filter-select,
+        html.dark #btn-refresh,
+        body.dark #btn-free-only,
+        body.dark #btn-refresh {
+            background-color: #18181b !important;
+            color: #f4f4f5 !important;
+            border-color: #525252 !important;
+        }
+        html.dark #btn-map-locate,
+        body.dark #btn-map-locate {
+            background-color: #18181b !important;
+            color: #FFD600 !important;
+            border-color: #FFD600 !important;
+        }
+        html.dark [id$="-modal"] .bg-white,
+        body.dark [id$="-modal"] .bg-white {
+            background-color: #141414 !important;
+            color: #f5f5f5 !important;
+            border-color: #3f3f46 !important;
+        }
+        html.dark [id$="-modal"] .text-neutral-700,
+        html.dark [id$="-modal"] .text-neutral-600,
+        html.dark [id$="-modal"] .text-neutral-500,
+        body.dark [id$="-modal"] .text-neutral-700,
+        body.dark [id$="-modal"] .text-neutral-600,
+        body.dark [id$="-modal"] .text-neutral-500 {
+            color: #d4d4d8 !important;
+        }
+        html.dark .leaflet-control-attribution,
+        body.dark .leaflet-control-attribution {
+            background: rgba(20, 20, 20, 0.85) !important;
+            color: #d4d4d8 !important;
+        }
+        html.dark .leaflet-control-attribution a,
+        body.dark .leaflet-control-attribution a {
+            color: #FFD600 !important;
+        }
+
     </style>
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
@@ -238,6 +323,11 @@
                                 <i data-lucide="loader-2" class="w-5 h-5 text-[#0A0A0A] animate-spin"></i>
                                 <span>LADE STATIONEN...</span>
                             </div>
+                    <button id="btn-map-locate" type="button" title="Standort ermitteln" aria-label="Standort ermitteln"
+                            class="absolute bottom-4 right-3 z-[450] w-10 h-10 rounded-xl bg-white text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-lg hover:bg-[#FFD600] transition flex items-center justify-center">
+                        <i data-lucide="locate-fixed" class="w-5 h-5"></i>
+                    </button>
+
                         </div>
                     </div>
                 </div>
@@ -257,6 +347,13 @@
                             <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
                             FREI
                         </button>
+                        <select id="poi-filter-select" id-scope="fast-only" title="Nur bei Schnellladen (≥100 kW): Treffer in 200 m Luftlinie hervorheben (kein Ausschluss)"
+                                class="hidden px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition">
+                            <option value="all">200 m: ALLE ZEIGEN</option>
+                            <option value="fast_food">200 m: FAST FOOD ↑</option>
+                            <option value="rest_area">200 m: RASTSTATION ↑</option>
+                            <option value="fuel">200 m: TANKSTELLE ↑</option>
+                        </select>
                         <button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
                                 class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
@@ -544,6 +641,7 @@
             speedFilter: 'all',
             onlyFavorites: false,
             onlyFree: false,
+            poiFilter: 'all', // 'all' | 'wc' | 'food'
             showRawOperator: localStorage.getItem('ladestier_show_raw_op_v1') === '1',
             lastUpdatedTs: null,
             lastSourceLabel: 'Demo',
@@ -857,17 +955,9 @@
             fetchChargingStations(true);
         }
 
-        function getFeeWarningBadge(provider) {
-            if (provider === 'wien_energie') {
-                return '<span class="text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded" title="Tarif/Blockiergebühr im Info-Modal &amp; Anbieter-App prüfen">Tarif prüfen (Direkt)</span>';
-            }
-            if (provider === 'smatrics' || provider === 'electra') {
-                return '<span class="text-[10px] font-medium bg-orange-50 text-orange-800 border border-orange-200 px-2 py-0.5 rounded" title="Partner-Tarif / mögliche Blockiergebühr vorab prüfen">Partner-Tarif / Blockiergebühr prüfen</span>';
-            }
-            if (provider === 'roaming') {
-                return '<span class="text-[10px] font-medium bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded" title="Roaming-/Ad-hoc-Zuschläge &amp; Blockiergebühren möglich (keine Live-Tarifdaten)">Roaming / Blockiergebühr möglich</span>';
-            }
-            return '<span class="text-[10px] font-medium bg-neutral-100 text-neutral-700 border border-neutral-300 px-2 py-0.5 rounded" title="Kein Live-Tarif hinterlegt; Ad-hoc- &amp; Blockiergebühr vor Ort prüfen">Ad-hoc / Gebühr prüfen</span>';
+        function getFeeWarningBadge(_provider) {
+            // Nur anzeigen, wenn verifizierte Tarif-/Blockiergebühr-Daten (z. B. Blockiergebühr nach X Min.) vorliegen.
+            return '';
         }
 
         function getRecommendedCardLabel(provider) {
@@ -886,15 +976,46 @@
         }
 
         const poiCache = new Map();
-        async function fetchNearbyPoi(stationId, lat, lon, el) {
-            if (!el) return;
-            const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
-            if (poiCache.has(key)) {
-                el.innerHTML = poiCache.get(key);
-                return;
+        const POI_TTL_MS = 45 * 60 * 1000;
+        const POI_RADIUS_M = 200;
+
+        function haversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = d => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function getPoiCacheKey(lat, lon) {
+            return `hpc200_${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
+        }
+
+        function renderPoiSummaryHtml(entry, lat, lon) {
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Fast Food Raststation Tankstelle ' + lat + ',' + lon)}`;
+            const mapsLink = `<a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
+            if (!entry || entry.status === 'error') {
+                return `<span class="text-[11px] text-neutral-500">200 m: ungeprüft</span> ${mapsLink}`;
             }
-            el.innerHTML = '<span class="text-[11px] text-neutral-500">Suche WC &amp; Essen (OSM)…</span>';
-            const q = `[out:json][timeout:8];(node(around:250,${lat},${lon})[amenity~"toilets|cafe|restaurant|fast_food"];way(around:250,${lat},${lon})[amenity~"toilets|cafe|restaurant|fast_food"];);out center 12;`;
+            if (!entry.items || entry.items.length === 0) {
+                return `<span class="text-[11px] text-neutral-500">200 m (OSM): kein Eintrag</span> ${mapsLink}`;
+            }
+            const catLabel = { fast_food: 'Fast Food', rest_area: 'Raststation', fuel: 'Tankstelle' };
+            const topItems = entry.items.slice(0, 2).map(it => {
+                const label = catLabel[it.category] || it.category;
+                return it.name ? `${label} · ${it.name} (${it.distanceM} m)` : `${label} (${it.distanceM} m)`;
+            });
+            return `<span class="text-[11px] text-neutral-700">${escapeHtml(topItems.join(' · '))}</span> ${mapsLink}`;
+        }
+
+        async function queryNearbyPoiData(lat, lon) {
+            const key = getPoiCacheKey(lat, lon);
+            const cached = poiCache.get(key);
+            if (cached && (Date.now() - cached.ts) < POI_TTL_MS) return cached;
+
+            const q = `[out:json][timeout:8];(node(around:${POI_RADIUS_M},${lat},${lon})[amenity~"fast_food|fuel"];way(around:${POI_RADIUS_M},${lat},${lon})[amenity~"fast_food|fuel"];node(around:${POI_RADIUS_M},${lat},${lon})[highway~"rest_area|services"];way(around:${POI_RADIUS_M},${lat},${lon})[highway~"rest_area|services"];);out center 24;`;
             try {
                 const res = await fetch('https://overpass-api.de/api/interpreter', {
                     method: 'POST',
@@ -903,24 +1024,57 @@
                 if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
                 const data = await res.json();
                 const elements = Array.isArray(data.elements) ? data.elements : [];
-                const counts = { toilets: 0, food: 0 };
-                for (const item of elements) {
-                    const am = (item.tags && item.tags.amenity) || '';
-                    if (am === 'toilets') counts.toilets++;
-                    else counts.food++;
+                const items = [];
+                const counts = { fast_food: 0, rest_area: 0, fuel: 0 };
+
+                for (const el of elements) {
+                    const tags = el.tags || {};
+                    const elLat = typeof el.lat === 'number' ? el.lat : (el.center && el.center.lat);
+                    const elLon = typeof el.lon === 'number' ? el.lon : (el.center && el.center.lon);
+                    if (typeof elLat !== 'number' || typeof elLon !== 'number') continue;
+                    const distM = haversineMeters(Number(lat), Number(lon), elLat, elLon);
+                    if (distM > POI_RADIUS_M) continue;
+
+                    let category = null;
+                    if (tags.amenity === 'fast_food') category = 'fast_food';
+                    else if (tags.highway === 'rest_area' || tags.highway === 'services') category = 'rest_area';
+                    else if (tags.amenity === 'fuel') category = 'fuel';
+                    if (!category) continue;
+
+                    counts[category]++;
+                    items.push({
+                        category,
+                        name: tags.name || null,
+                        distanceM: distM
+                    });
                 }
-                const parts = [];
-                parts.push(counts.toilets > 0 ? `WC: ja (${counts.toilets} in 250 m)` : 'WC: k. A.');
-                parts.push(counts.food > 0 ? `Essen/Kaffee: ja (${counts.food} in 250 m)` : 'Essen/Kaffee: k. A.');
-                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('WC Essen ' + lat + ',' + lon)}`;
-                const htmlOut = `<span class="text-[11px] text-neutral-700">${escapeHtml(parts.join(' · '))}</span> <a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
-                poiCache.set(key, htmlOut);
-                el.innerHTML = htmlOut;
+
+                items.sort((a, b) => a.distanceM - b.distanceM);
+                const entry = {
+                    status: items.length ? 'ok' : 'empty',
+                    items,
+                    counts,
+                    ts: Date.now()
+                };
+                poiCache.set(key, entry);
+                return entry;
             } catch {
-                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('WC Essen ' + lat + ',' + lon)}`;
-                const fallback = `<span class="text-[11px] text-neutral-500">OSM aktuell nicht erreichbar.</span> <a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">In Maps prüfen</a>`;
-                el.innerHTML = fallback;
+                const errEntry = {
+                    status: 'error',
+                    items: [],
+                    counts: { fast_food: 0, rest_area: 0, fuel: 0 },
+                    ts: Date.now()
+                };
+                poiCache.set(key, errEntry);
+                return errEntry;
             }
+        }
+
+        async function fetchNearbyPoi(stationId, lat, lon, el) {
+            if (!el) return;
+            el.innerHTML = '<span class="text-[11px] text-neutral-500">Prüfe 200 m Luftlinie…</span>';
+            const entry = await queryNearbyPoiData(lat, lon);
+            el.innerHTML = renderPoiSummaryHtml(entry, lat, lon);
         }
 
         function getStatusVisual(s) {
@@ -1132,11 +1286,48 @@
             if (freshBadge) freshBadge.textContent = formatFreshnessText();
 
             let processed = processStations();
-            const filtered = processed.filter(s => {
+            const isFastView = state.speedFilter === 'fast';
+            const poiSelectEl = document.getElementById('poi-filter-select');
+            if (poiSelectEl) {
+                poiSelectEl.classList.toggle('hidden', !isFastView);
+                if (!isFastView && state.poiFilter !== 'all') {
+                    state.poiFilter = 'all';
+                    poiSelectEl.value = 'all';
+                }
+            }
+            const baseFiltered = processed.filter(s => {
                 if (state.onlyFavorites && !s.isFav) return false;
                 if (state.onlyFree && !(Number(s.free) > 0)) return false;
                 return true;
             });
+            let filtered = baseFiltered;
+            if (isFastView && state.poiFilter !== 'all') {
+                const needQuery = baseFiltered
+                    .filter(s => s.powerKw >= 100)
+                    .slice(0, 8)
+                    .filter(s => {
+                        const c = poiCache.get(getPoiCacheKey(s.lat, s.lng));
+                        return !c || (Date.now() - c.ts) >= POI_TTL_MS;
+                    });
+                if (needQuery.length && !window.__poiFilterRunning) {
+                    window.__poiFilterRunning = true;
+                    Promise.allSettled(needQuery.map(s => queryNearbyPoiData(s.lat, s.lng))).finally(() => {
+                        window.__poiFilterRunning = false;
+                        renderAll();
+                    });
+                }
+                filtered = [...baseFiltered].sort((a, b) => {
+                    const ca = poiCache.get(getPoiCacheKey(a.lat, a.lng));
+                    const cb = poiCache.get(getPoiCacheKey(b.lat, b.lng));
+                    const ha = (a.powerKw >= 100 && ca && Number(ca.counts[state.poiFilter] || 0) > 0) ? 1 : 0;
+                    const hb = (b.powerKw >= 100 && cb && Number(cb.counts[state.poiFilter] || 0) > 0) ? 1 : 0;
+                    if (hb !== ha) return hb - ha;
+                    const da = (ca && ca.items && ca.items[0]) ? ca.items[0].distanceM : 999999;
+                    const db = (cb && cb.items && cb.items[0]) ? cb.items[0].distanceM : 999999;
+                    if (ha && hb && da !== db) return da - db;
+                    return 0;
+                });
+            }
 
             renderFavoritesStrip();
             renderTopRecommendation(processed);
@@ -1170,8 +1361,7 @@
                             <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(s.address)}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 ${getFeeWarningBadge(s.provider)}
-                                <button type="button" onclick="event.stopPropagation(); fetchNearbyPoi('${escapeHtml(s.id)}', ${Number(s.lat)}, ${Number(s.lng)}, this.nextElementSibling);" class="text-[10px] font-semibold px-2 py-0.5 rounded border border-neutral-300 bg-neutral-50 text-[#0A0A0A] hover:bg-neutral-100">WC &amp; Essen</button>
-                                <span class="inline-flex items-center"></span>
+                                ${s.powerKw >= 100 ? `<button type="button" onclick="event.stopPropagation(); fetchNearbyPoi('${escapeHtml(s.id)}', ${Number(s.lat)}, ${Number(s.lng)}, this.nextElementSibling);" class="text-[10px] font-semibold px-2 py-0.5 rounded border border-neutral-300 bg-neutral-50 text-[#0A0A0A] hover:bg-neutral-100">200 m: Fast Food / Rast / Tank</button><span class="inline-flex items-center"></span>` : ''}
                             </div>
                             ${state.showRawOperator ? `<p class="text-[10px] font-mono text-neutral-400 mt-0.5">operator: ${escapeHtml(s.rawOperator || '–')}</p>` : ''}
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
@@ -1304,6 +1494,18 @@
                     state.showRawOperator = rawOpCheckbox.checked;
                     try { localStorage.setItem('ladestier_show_raw_op_v1', state.showRawOperator ? '1' : '0'); } catch {}
                     renderAll();
+                });
+            }
+
+            const poiSelect = document.getElementById('poi-filter-select');
+            if (poiSelect) {
+                poiSelect.value = state.poiFilter;
+                poiSelect.addEventListener('change', (e) => {
+                    state.poiFilter = e.target.value;
+                    renderAll();
+                    if (state.poiFilter !== 'all') {
+                        showToast('Sortiere nach 200 m Luftlinie (keine Säulen ausgeblendet)…', 'info');
+                    }
                 });
             }
 

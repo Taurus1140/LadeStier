@@ -1095,7 +1095,7 @@
                     className: 'custom-station-marker',
                     html: `<div class="relative flex items-center justify-center ${isRec ? 'w-11 h-11' : 'w-8 h-8'}">
                         ${isRec ? '<div class="recommended-marker-ring"></div>' : ''}
-                        <div style="background-color:${s.priority === 1 ? '#16A34A' : s.priority === 2 ? '#F97316' : s.priority === 3 ? '#DC2626' : '#737373'};" class="w-full h-full rounded-full border-2 border-white shadow-md flex items-center justify-center text-white font-extrabold ${isRec ? 'text-sm' : 'text-[10px]'}">
+                        <div style="background-color:${s.vis.hex};" class="w-full h-full rounded-full border-2 border-white shadow-md flex items-center justify-center text-white font-extrabold ${isRec ? 'text-sm' : 'text-[10px]'}">
                             ${isRec ? '★' : `P${s.priority}`}
                         </div></div>`,
                     iconSize: isRec ? [44, 44] : [32, 32],

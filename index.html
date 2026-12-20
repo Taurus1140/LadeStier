@@ -267,20 +267,7 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:py-5 flex flex-col gap-4">
         <section aria-label="Standort und Route" class="bg-white border-2 border-[#0A0A0A] rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2.5">
-            <form id="start-form" class="relative flex items-center gap-2">
-                <div class="relative flex-1">
-                    <i data-lucide="map-pin" class="w-4 h-4 text-[#0A0A0A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input id="start-input" type="text" placeholder="Start (Standort) – Adresse in Österreich..." autocomplete="off"
-                           class="w-full pl-9 pr-12 py-2.5 bg-[#F3F4F6] border-2 border-neutral-200 focus:border-[#0A0A0A] rounded-xl text-sm font-medium text-[#0A0A0A] placeholder-neutral-500 focus:outline-none focus:bg-white transition">
-                    <button type="button" id="btn-gps" title="Zurück zu meinem GPS-Standort" aria-label="GPS-Standort"
-                            class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-white hover:bg-[#FFD600] border border-neutral-300 text-[#0A0A0A] transition">
-                        <i data-lucide="crosshair" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0A0A0A] hover:bg-neutral-800 text-[#FFD600] font-display text-xs sm:text-sm font-bold tracking-wider transition shrink-0">
-                    OK
-                </button>
-            </form>
+            
 
             <form id="dest-form" class="relative flex items-center gap-2">
                 <div class="relative flex-1">
@@ -297,7 +284,7 @@
                 </button>
             </form>
             <!-- Aufklappbarer Startpunkt (erscheint erst, wenn ein Ziel eingetragen ist) -->
-            <div id="start-point-row" class="hidden mt-2 flex items-center gap-2 bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-1.5">
+            <div id="start-point-row" class="hidden mt-1.5 flex items-center gap-2 bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-1.5">
                 <i data-lucide="navigation" class="w-3.5 h-3.5 text-neutral-600 shrink-0"></i>
                 <span class="text-[11px] font-bold text-neutral-600 shrink-0">Start:</span>
                 <input id="start-point-input" type="text" placeholder="Aktueller Standort (GPS)"
@@ -1847,6 +1834,20 @@
                     if (typeof showToast === 'function') showToast('Zuhause & Arbeit lokal gespeichert', 'info');
                 });
             }
+
+            
+            document.addEventListener('click', (ev) => {
+                const target = ev.target && ev.target.closest ? ev.target.closest('[id*="locate"],[data-action*="locate"],#btn-locate') : null;
+                if (target) {
+                    const p = loadPresets();
+                    if (p.active) {
+                        p.active = null;
+                        savePresets(p);
+                        refreshButtons();
+                    }
+                    if (startInput) startInput.value = '';
+                }
+            }, true);
 
             syncStartRowVisibility();
             refreshButtons();

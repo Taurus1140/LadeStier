@@ -233,7 +233,7 @@
 
     </style>
 
-<style id="ladestier-v52-dark-theme">
+<style id="ladestier-v53-dark-theme">
 html.dark, html.dark body {
     background-color: #0A0A0A !important;
     color: #F5F5F5 !important;
@@ -317,6 +317,26 @@ html.dark .leaflet-control-attribution {
 }
 </style>
 
+
+<style id="ladestier-v53-logo-lock">
+html.dark .logo-badge, html.dark .logo-badge *,
+body.dark .logo-badge, body.dark .logo-badge * {
+    filter: none !important;
+}
+html.dark .logo-badge {
+    background-color: #FFFFFF !important;
+    border-color: #0A0A0A !important;
+}
+html.dark .logo-badge svg circle,
+html.dark .logo-badge svg path[fill="#0A0A0A"] {
+    fill: #0A0A0A !important;
+    stroke: #0A0A0A !important;
+}
+html.dark .logo-badge svg path[fill="#FFD600"] {
+    fill: #FFD600 !important;
+}
+</style>
+
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
 
@@ -325,7 +345,7 @@ html.dark .leaflet-control-attribution {
     <header class="bg-[#0A0A0A] text-white sticky top-0 z-40 shadow-xl border-b-2 border-[#FFD600]">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="logo-badge w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                <div class="logo-badge w-11 h-11 rounded-full !bg-white !border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9" aria-label="LadeStier Logo">
                         <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                         <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -2187,7 +2207,7 @@ html.dark .leaflet-control-attribution {
 
     // 2. Dark Mode full-surface coverage
     const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v52-dark-fix';
+    darkStyle.id = 'ladestier-v53-dark-fix';
     darkStyle.textContent = `
         html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
         html.dark main, html.dark section, html.dark aside, html.dark article,
@@ -2213,7 +2233,7 @@ html.dark .leaflet-control-attribution {
             border-color: #FFD600 !important;
         }
     `;
-    if (!document.getElementById('ladestier-v52-dark-fix')) {
+    if (!document.getElementById('ladestier-v53-dark-fix')) {
         document.head.appendChild(darkStyle);
     }
 
@@ -2784,47 +2804,133 @@ html.dark .leaflet-control-attribution {
 </script>
 
 
-<script>
-(function ladestierV52WorkPreset() {
-    const WORK_DEFAULT = 'Linzerstrasse 175, 1140 Wien';
-    const KEYS = ['ladestier_work_address', 'ladestier_preset_work', 'workAddress'];
 
-    function applyWorkDefault() {
-        try {
-            let hasSaved = false;
-            for (const k of KEYS) {
-                const v = localStorage.getItem(k);
-                if (v && v.trim()) { hasSaved = true; break; }
-            }
-            if (!hasSaved) {
-                localStorage.setItem('ladestier_work_address', WORK_DEFAULT);
-            }
-            if (typeof state !== 'undefined' && state) {
-                if (!state.workAddress) state.workAddress = WORK_DEFAULT;
-                if (state.presets && typeof state.presets === 'object') {
-                    if (!state.presets.work || !state.presets.work.address) {
-                        state.presets.work = Object.assign({}, state.presets.work || {}, { address: WORK_DEFAULT });
-                    }
+
+<script>
+(function ladestierV53Fixes() {
+    const WORK_ADDR = 'Linzerstrasse 175, 1140 Wien';
+    const PRESETS_KEY = 'ladestier_presets_v2';
+
+    // A) Seed ladestier_presets_v2.work.address if empty/missing
+    try {
+        const raw = localStorage.getItem(PRESETS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const p = (parsed && typeof parsed === 'object') ? parsed : {};
+        if (!p.work || !String(p.work.address || '').trim()) {
+            p.work = Object.assign({ lat: null, lng: null }, p.work || {}, { address: WORK_ADDR });
+            localStorage.setItem(PRESETS_KEY, JSON.stringify(p));
+        }
+        const workInput = document.getElementById('preset-work-address');
+        if (workInput && !workInput.value.trim()) {
+            workInput.value = p.work.address;
+        }
+    } catch (e) {
+        console.warn('v53 preset seed error:', e);
+    }
+
+    // B) Fix map click / pin placement & station refresh so clicking the map always sets a visible pin
+    function getActiveMap() {
+        if (typeof state !== 'undefined' && state && state.map) return state.map;
+        return window.map || window.__ladestierMap || null;
+    }
+
+    function placeVisiblePin(map, lat, lng, label) {
+        if (!map || !window.L) return;
+        if (typeof state !== 'undefined' && state) {
+            state.userLat = lat;
+            state.userLng = lng;
+            state.locationLabel = label || `Karte (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        }
+        try { localStorage.setItem('ladestier_last_coords', JSON.stringify({ lat, lng, ts: Date.now() })); } catch {}
+
+        if (typeof updateUserMarker === 'function') {
+            try { updateUserMarker(false); } catch {}
+        }
+        if (window.__v53Pin) {
+            try { map.removeLayer(window.__v53Pin); } catch {}
+        }
+        window.__v53Pin = L.circleMarker([lat, lng], {
+            radius: 9,
+            color: '#0A0A0A',
+            weight: 3,
+            fillColor: '#FFD600',
+            fillOpacity: 1
+        }).bindTooltip(label || 'Standort').addTo(map);
+    }
+
+    function attachReliableMapClick() {
+        const map = getActiveMap();
+        if (!map || !window.L) return;
+        if (!map.__v53Bound) {
+            map.__v53Bound = true;
+            map.on('click', function(e) {
+                if (!e || !e.latlng) return;
+                const { lat, lng } = e.latlng;
+                placeVisiblePin(map, lat, lng, `Karte (${lat.toFixed(3)}, ${lng.toFixed(3)})`);
+                if (typeof state !== 'undefined' && state && state.destLat !== null && typeof calculateRoute === 'function') {
+                    try { calculateRoute(); } catch {}
+                } else if (typeof fetchChargingStations === 'function') {
+                    try { fetchChargingStations(true); } catch {}
                 }
-            }
-            const workInput = document.querySelector('#work-address, #preset-work-input, [data-preset="work"] input, input[name*="work"]');
-            if (workInput && !workInput.value.trim()) {
-                workInput.value = WORK_DEFAULT;
-            }
-            if (typeof renderAll === 'function') {
-                try { renderAll(); } catch {}
+            });
+        }
+        // Ensure initial pin exists if map is already centered
+        try {
+            const c = map.getCenter();
+            if (c && !window.__v53Pin) {
+                placeVisiblePin(map, c.lat, c.lng, 'Aktueller Kartenpunkt');
             }
         } catch {}
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyWorkDefault);
-    } else {
-        applyWorkDefault();
+    // C) Geolocation check with clear status text
+    function setGeoBanner(msg, isError) {
+        let el = document.getElementById('ladestier-v53-geo-msg');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'ladestier-v53-geo-msg';
+            el.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;padding:6px 12px;border-radius:8px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:92vw;';
+            document.body.appendChild(el);
+        }
+        el.style.background = isError ? '#FEE2E2' : '#FFD600';
+        el.style.color = '#0A0A0A';
+        el.textContent = msg;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
     }
+
+    window.ladestierCheckGeo = function() {
+        if (!navigator.geolocation) {
+            setGeoBanner('Geolocation nicht verfügbar – bitte Punkt auf Karte klicken.', true);
+            return;
+        }
+        setGeoBanner('Standort wird geprüft…', false);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const map = getActiveMap();
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                placeVisiblePin(map, lat, lng, 'GPS-Standort');
+                if (map && map.setView) map.setView([lat, lng], 13);
+                if (typeof fetchChargingStations === 'function') {
+                    try { fetchChargingStations(true); } catch {}
+                }
+                setGeoBanner(`GPS gefunden (${lat.toFixed(4)}, ${lng.toFixed(4)})`, false);
+            },
+            (err) => {
+                const reason = err && err.code === 1 ? 'Freigabe verweigert' : (err && err.code === 2 ? 'Position nicht verfügbar' : 'Zeitüberschreitung');
+                setGeoBanner(`Standort nicht gefunden (${reason}) – Klick auf Karte setzt Punkt.`, true);
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+    };
+
     window.addEventListener('load', () => {
-        applyWorkDefault();
-        setTimeout(applyWorkDefault, 400);
+        attachReliableMapClick();
+        setTimeout(attachReliableMapClick, 500);
+        setTimeout(attachReliableMapClick, 1500);
+        const workInput = document.getElementById('preset-work-address');
+        if (workInput && !workInput.value.trim()) workInput.value = WORK_ADDR;
     });
 })();
 </script>

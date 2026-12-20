@@ -31,7 +31,6 @@
 
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -232,25 +231,6 @@
         }
 
     </style>
-
-
-
-
-
-
-<style id="ladestier-v56-core-css">
-html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
-html.dark #list-heading, html.dark h1, html.dark h2, html.dark h3, html.dark .font-display { color: #FFFFFF !important; }
-html.dark .bg-white:not(.logo-badge), html.dark .bg-neutral-50, html.dark .bg-neutral-100 { background-color: #141414 !important; color: #F5F5F5 !important; border-color: #333333 !important; }
-html.dark input, html.dark select, html.dark textarea { background-color: #1C1C1C !important; color: #FFFFFF !important; border-color: #444444 !important; }
-html.dark .logo-badge, html.dark .logo-badge * { background-color: #FFFFFF !important; filter: none !important; -webkit-filter: none !important; }
-html.dark .logo-badge svg circle { fill: none !important; stroke: #0A0A0A !important; }
-html.dark .logo-badge svg path[fill="#0A0A0A"] { fill: #0A0A0A !important; }
-html.dark .logo-badge svg path[fill="#FFD600"] { fill: #FFD600 !important; }
-html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip { background: #141414 !important; color: #F5F5F5 !important; border: 1px solid #FFD600; }
-html.dark .leaflet-tile-pane { filter: brightness(0.84) contrast(1.06); }
-</style>
-
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
 
@@ -259,7 +239,7 @@ html.dark .leaflet-tile-pane { filter: brightness(0.84) contrast(1.06); }
     <header class="bg-[#0A0A0A] text-white sticky top-0 z-40 shadow-xl border-b-2 border-[#FFD600]">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="logo-badge w-11 h-11 rounded-full !bg-white !border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden" style="background:#FFFFFF !important;border-color:#0A0A0A !important;">
+                <div class="logo-badge w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9" aria-label="LadeStier Logo">
                         <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                         <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -2040,152 +2020,292 @@ html.dark .leaflet-tile-pane { filter: brightness(0.84) contrast(1.06); }
         })();
 </script>
 
+<script>
+(function ensureLadeStierMap() {
+    const VIENNA = [48.2082, 16.3738];
+    function findMapContainer() {
+        return document.getElementById('map') || document.querySelector('[id*="map"]') || document.querySelector('.leaflet-container');
+    }
+    function tryInitOrRepair() {
+        const el = findMapContainer();
+        if (!el) return;
+        if (el.clientHeight < 120) {
+            el.style.minHeight = '320px';
+        }
+        if (window.L && typeof window.L.map === 'function') {
+            if (!window.__ladestierMap && !el._leaflet_id) {
+                try {
+                    const m = L.map(el, { zoomControl: true }).setView(VIENNA, 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(m);
+                    window.__ladestierMap = m;
+                    window.map = m;
+                } catch (e) {
+                    console.warn('LadeStier map fallback init error:', e);
+                }
+            }
+            const activeMap = window.map || window.__ladestierMap;
+            if (activeMap && typeof activeMap.invalidateSize === 'function') {
+                try { activeMap.invalidateSize(); } catch {}
+            }
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons(); } catch {}
+        }
+    }
 
-
-
-
-
-
-
-
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(tryInitOrRepair, 120);
+        setTimeout(tryInitOrRepair, 600);
+        const el = findMapContainer();
+        if (el && typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => tryInitOrRepair());
+            ro.observe(el);
+        }
+    });
+    window.addEventListener('load', () => {
+        setTimeout(tryInitOrRepair, 150);
+        setTimeout(tryInitOrRepair, 900);
+    });
+    window.addEventListener('pageshow', () => setTimeout(tryInitOrRepair, 200));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(tryInitOrRepair, 200);
+    });
+})();
+</script>
 
 
 <script>
-(function ladestierV55CleanCore() {
-    const WORK_ADDR = 'Linzerstrasse 175, 1140 Wien';
-    const PRESETS_KEY = 'ladestier_presets_v2';
-    const MODAL_IDS = ['info-modal', 'api-modal', 'install-modal'];
-
-    // 1. Work preset default
-    try {
-        const raw = localStorage.getItem(PRESETS_KEY);
-        const p = raw ? JSON.parse(raw) : {};
-        if (p && typeof p === 'object' && (!p.work || !String(p.work.address || '').trim())) {
-            p.work = Object.assign({ lat: null, lng: null }, p.work || {}, { address: WORK_ADDR });
-            localStorage.setItem(PRESETS_KEY, JSON.stringify(p));
+(function repairLadeStierControls() {
+    function showNotice(msg, isError) {
+        if (typeof showToast === 'function') {
+            try { showToast(msg, isError ? 'error' : 'info'); return; } catch {}
         }
-        const workInput = document.getElementById('preset-work-address');
-        if (workInput && !workInput.value.trim()) workInput.value = WORK_ADDR;
-    } catch {}
-
-    // 2. Unified modal open/close
-    window.openModal = function(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.remove('hidden');
-        el.style.display = 'flex';
-    };
-    window.closeModal = function(id) {
-        (id ? [id] : MODAL_IDS).forEach((mid) => {
-            const el = document.getElementById(mid);
-            if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
-        });
-    };
-
-    // 3. Start-row GPS clear on click/focus
-    const startInput = document.getElementById('start-point-input');
-    if (startInput) {
-        const clearGps = () => {
-            const v = (startInput.value || '').trim().toLowerCase();
-            if (v.includes('gps') || v === 'aktueller standort') {
-                startInput.dataset.gpsCleared = '1';
-                startInput.value = '';
-            }
-        };
-        ['pointerdown', 'focus', 'click'].forEach((ev) => startInput.addEventListener(ev, clearGps, true));
+        let bar = document.getElementById('ladestier-notice');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'ladestier-notice';
+            bar.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;padding:8px 14px;border-radius:10px;font:600 12px/1.3 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;';
+            document.body.appendChild(bar);
+        }
+        bar.style.background = isError ? '#FEE2E2' : '#FFD600';
+        bar.style.color = '#0A0A0A';
+        bar.textContent = msg;
+        clearTimeout(bar._t);
+        bar._t = setTimeout(() => { bar.remove(); }, 3200);
     }
 
-    // 4. Single delegated click handler (modals, theme, GPS)
-    document.addEventListener('click', (e) => {
-        const t = e.target && e.target.closest ? e.target : null;
-        if (!t) return;
-
-        for (const mid of MODAL_IDS) {
-            if (t.id === mid) { e.preventDefault(); window.closeModal(mid); return; }
-        }
-        const modal = t.closest('#info-modal, #api-modal, #install-modal');
-        if (modal) {
-            const btn = t.closest('button, [role="button"]');
-            if (btn) {
-                const lbl = ((btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '')).toLowerCase();
-                if (lbl.includes('schließ') || lbl.includes('schliess') || lbl.includes('verstanden') || lbl.includes('close') || lbl.includes('abbrechen')) {
-                    e.preventDefault(); e.stopPropagation();
-                    window.closeModal(modal.id);
-                    return;
-                }
-            }
-        }
-        if (t.closest('#btn-info')) { e.preventDefault(); window.openModal('info-modal'); return; }
-        if (t.closest('#btn-api-settings')) { e.preventDefault(); window.openModal('api-modal'); return; }
-        if (t.closest('#btn-install')) { e.preventDefault(); window.openModal('install-modal'); return; }
-        if (t.closest('#btn-theme')) {
-            e.preventDefault();
-            const next = !document.documentElement.classList.contains('dark');
-            document.documentElement.classList.toggle('dark', next);
-            document.body.classList.toggle('dark', next);
-            try { localStorage.setItem('ladestier_theme', next ? 'dark' : 'light'); } catch {}
+    function requestGpsFix() {
+        if (!navigator.geolocation) {
+            showNotice('Standort wird von diesem Browser nicht unterstützt.', true);
             return;
+        }
+        showNotice('Standort wird ermittelt…', false);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                if (typeof state !== 'undefined' && state) {
+                    state.userLat = lat;
+                    state.userLng = lng;
+                }
+                const m = window.map || window.__ladestierMap;
+                if (m && typeof m.setView === 'function') {
+                    try {
+                        m.setView([lat, lng], 14);
+                        if (typeof m.invalidateSize === 'function') m.invalidateSize();
+                    } catch {}
+                }
+                if (typeof L !== 'undefined' && m) {
+                    try {
+                        if (window.__ladestierGpsMarker) m.removeLayer(window.__ladestierGpsMarker);
+                        window.__ladestierGpsMarker = L.circleMarker([lat, lng], {
+                            radius: 8, color: '#0A0A0A', weight: 2, fillColor: '#FFD600', fillOpacity: 1
+                        }).addTo(m);
+                    } catch {}
+                }
+                if (typeof renderAll === 'function') {
+                    try { renderAll(); } catch {}
+                }
+                showNotice('Standort aktualisiert.', false);
+            },
+            (err) => {
+                const msg = (err && err.code === 1)
+                    ? 'Standortfreigabe blockiert – bitte in Browser/Gerät erlauben.'
+                    : 'Standort konnte nicht geladen werden.';
+                showNotice(msg, true);
+            },
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+        );
+    }
+
+    window.locateUser = requestGpsFix;
+
+    // Ensure header icons are visible even if Lucide CDN is slow/blocked
+    function hydrateHeaderIcons() {
+        const header = document.querySelector('header');
+        if (!header) return;
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons(); } catch {}
+        }
+        header.querySelectorAll('button').forEach((btn, idx) => {
+            if (btn.closest('.logo-badge')) return;
+            const hasContent = btn.querySelector('svg, img') || (btn.textContent && btn.textContent.trim().length > 0);
+            if (!hasContent) {
+                const label = (btn.getAttribute('aria-label') || btn.title || '').toLowerCase();
+                let glyph = '•';
+                if (label.includes('filter') || label.includes('settings') || idx === 0) glyph = '☰';
+                else if (label.includes('theme') || label.includes('dark') || label.includes('sun') || label.includes('moon')) glyph = '◐';
+                else if (label.includes('info') || label.includes('help')) glyph = 'i';
+                const span = document.createElement('span');
+                span.textContent = glyph;
+                span.style.cssText = 'font-weight:700;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
+                btn.appendChild(span);
+            }
+        });
+    }
+
+    // Delegated click handler for GPS/locate buttons & header toggles
+    document.addEventListener('click', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (!btn) return;
+        const id = (btn.id || '').toLowerCase();
+        const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+        const title = (btn.title || '').toLowerCase();
+        if (id.includes('locate') || id.includes('gps') || aria.includes('standort') || aria.includes('gps') || title.includes('standort')) {
+            if (id !== 'btn-use-gps-home' && id !== 'btn-use-gps-work') {
+                ev.preventDefault();
+                requestGpsFix();
+            }
         }
     }, true);
 
-    // 5. Map click sets ONE marker and queries real stations (no fake 5-point fallback)
-    function getMap() {
-        if (typeof state !== 'undefined' && state && state.map) return state.map;
-        return window.map || null;
-    }
-
-    function setSingleMarker(map, lat, lng, label) {
-        if (!map || !window.L) return;
-        if (typeof state !== 'undefined' && state) {
-            state.userLat = lat;
-            state.userLng = lng;
-            state.locationLabel = label || `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        }
-        try { localStorage.setItem('ladestier_last_coords', JSON.stringify({ lat, lng, ts: Date.now() })); } catch {}
-        if (typeof updateUserMarker === 'function') {
-            try { updateUserMarker(false); } catch {}
-        }
-        if (window.__v55Pin) {
-            try { map.removeLayer(window.__v55Pin); } catch {}
-        }
-        window.__v55Pin = L.circleMarker([lat, lng], {
-            radius: 9, color: '#0A0A0A', weight: 3, fillColor: '#FFD600', fillOpacity: 1
-        }).bindTooltip(label || 'Standort').addTo(map);
-    }
-
-    function wireMap() {
-        const map = getMap();
-        if (!map || !window.L) return;
-        if (!map.__v55Bound) {
-            map.__v55Bound = true;
-            map.on('click', (e) => {
-                if (!e || !e.latlng) return;
-                setSingleMarker(map, e.latlng.lat, e.latlng.lng, `Punkt (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
-                if (typeof state !== 'undefined' && state && state.destLat !== null && typeof calculateRoute === 'function') {
-                    try { calculateRoute(); } catch {}
-                } else if (typeof fetchChargingStations === 'function') {
-                    try { fetchChargingStations(true); } catch {}
-                }
-            });
-        }
-        try { map.invalidateSize(); } catch {}
-        if (!window.__v55Pin && map.getCenter) {
-            const c = map.getCenter();
-            setSingleMarker(map, c.lat, c.lng, 'Standort');
-        }
-    }
-
-    window.addEventListener('load', () => {
-        try {
-            if (localStorage.getItem('ladestier_theme') === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.body.classList.add('dark');
-            }
-        } catch {}
-        wireMap();
-        setTimeout(wireMap, 500);
-        setTimeout(wireMap, 1500);
+    document.addEventListener('DOMContentLoaded', () => {
+        hydrateHeaderIcons();
+        setTimeout(hydrateHeaderIcons, 500);
     });
+    window.addEventListener('load', () => {
+        hydrateHeaderIcons();
+        setTimeout(hydrateHeaderIcons, 800);
+    });
+})();
+</script>
+
+
+<script>
+(function fixStartRowAndHeaderActions() {
+    const destInput = document.getElementById('dest-input');
+    const startRow = document.getElementById('start-point-row');
+    const startInput = document.getElementById('start-point-input');
+    const clearBtn = document.getElementById('btn-clear-route');
+
+    function isRouteActive() {
+        try { return sessionStorage.getItem('ladestier_route_active') === '1'; } catch { return false; }
+    }
+    function setRouteActive(v) {
+        try {
+            if (v) sessionStorage.setItem('ladestier_route_active', '1');
+            else sessionStorage.removeItem('ladestier_route_active');
+        } catch {}
+    }
+    function enforceStartRow() {
+        if (!destInput || !startRow) return;
+        const hasDest = destInput.value.trim().length > 0;
+        if (!hasDest) setRouteActive(false);
+        const shouldShow = hasDest && isRouteActive();
+        if (shouldShow && startRow.classList.contains('hidden')) {
+            startRow.classList.remove('hidden');
+        } else if (!shouldShow && !startRow.classList.contains('hidden')) {
+            startRow.classList.add('hidden');
+        }
+        if (shouldShow && startInput && !startInput.value.trim()) {
+            startInput.value = 'Aktueller Standort (GPS)';
+        }
+    }
+
+    document.addEventListener('submit', (e) => {
+        if (e.target && e.target.id === 'dest-form' && destInput && destInput.value.trim().length > 0) {
+            setRouteActive(true);
+            setTimeout(enforceStartRow, 0);
+            setTimeout(enforceStartRow, 120);
+            setTimeout(enforceStartRow, 400);
+        }
+    }, true);
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            setRouteActive(false);
+            if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+            enforceStartRow();
+        });
+    }
+
+    if (startRow && typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(() => {
+            if (isRouteActive() && destInput && destInput.value.trim().length > 0 && startRow.classList.contains('hidden')) {
+                startRow.classList.remove('hidden');
+            }
+        });
+        mo.observe(startRow, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Header buttons fallback handlers (Theme, Info, API, Install)
+    function openModalById(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+    }
+    function closeModals() {
+        ['info-modal', 'api-modal', 'install-modal'].forEach(id => {
+            const m = document.getElementById(id);
+            if (m) {
+                m.classList.add('hidden');
+                m.style.display = '';
+            }
+        });
+    }
+
+    const btnTheme = document.getElementById('btn-theme');
+    if (btnTheme && !btnTheme.dataset.boundV44) {
+        btnTheme.dataset.boundV44 = '1';
+        btnTheme.addEventListener('click', () => {
+            const root = document.documentElement;
+            const body = document.body;
+            const isDark = root.classList.toggle('dark');
+            body.classList.toggle('dark', isDark);
+            try { localStorage.setItem('ladestier_theme', isDark ? 'dark' : 'light'); } catch {}
+        });
+    }
+    const btnInfo = document.getElementById('btn-info');
+    if (btnInfo && !btnInfo.dataset.boundV44) {
+        btnInfo.dataset.boundV44 = '1';
+        btnInfo.addEventListener('click', () => openModalById('info-modal'));
+    }
+    const btnApi = document.getElementById('btn-api-settings');
+    if (btnApi && !btnApi.dataset.boundV44) {
+        btnApi.dataset.boundV44 = '1';
+        btnApi.addEventListener('click', () => openModalById('api-modal'));
+    }
+    const btnInstall = document.getElementById('btn-install');
+    if (btnInstall && !btnInstall.dataset.boundV44) {
+        btnInstall.dataset.boundV44 = '1';
+        btnInstall.addEventListener('click', () => openModalById('install-modal'));
+    }
+    document.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!t) return;
+        if (t.matches('[data-close-modal], .modal-close, #close-info-modal, #close-api-modal, #close-install-modal')) {
+            closeModals();
+        }
+        if (t.id && ['info-modal', 'api-modal', 'install-modal'].includes(t.id)) {
+            closeModals();
+        }
+    });
+
+    enforceStartRow();
 })();
 </script>
 

@@ -31,6 +31,7 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -2101,7 +2102,7 @@
 
     // 2. Dark Mode full-surface coverage
     const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v45-dark-fix';
+    darkStyle.id = 'ladestier-v46-dark-fix';
     darkStyle.textContent = `
         html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
         html.dark main, html.dark section, html.dark aside, html.dark article,
@@ -2127,7 +2128,7 @@
             border-color: #FFD600 !important;
         }
     `;
-    if (!document.getElementById('ladestier-v45-dark-fix')) {
+    if (!document.getElementById('ladestier-v46-dark-fix')) {
         document.head.appendChild(darkStyle);
     }
 
@@ -2240,6 +2241,168 @@
         try {
             if (sessionStorage.getItem('ladestier_v45_route') === '1') setRouteOpen(true);
         } catch {}
+    });
+})();
+</script>
+
+
+<script>
+(function ladestierV46Recovery() {
+    // Prevent accidental form reload on #dest-form
+    const destForm = document.getElementById('dest-form');
+    const destInput = document.getElementById('dest-input');
+    const startRow = document.getElementById('start-point-row');
+    const startInput = document.getElementById('start-point-input');
+
+    function showStartRow() {
+        if (!startRow || !destInput) return;
+        if (destInput.value.trim().length > 0) {
+            startRow.classList.remove('hidden');
+            startRow.style.display = 'flex';
+            if (startInput && !startInput.value.trim()) {
+                startInput.value = 'Aktueller Standort (GPS)';
+            }
+            try { sessionStorage.setItem('ladestier_v46_route_open', '1'); } catch {}
+        }
+    }
+
+    if (destForm) {
+        destForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showStartRow();
+            setTimeout(showStartRow, 50);
+            setTimeout(showStartRow, 250);
+            setTimeout(showStartRow, 600);
+        }, true);
+    }
+
+    // Ensure #map exists and Leaflet renders tiles reliably
+    function initLeafletSafe() {
+        const mapEl = document.getElementById('map');
+        if (!mapEl) return;
+        if (!mapEl.style.height && mapEl.clientHeight < 180) {
+            mapEl.style.height = '340px';
+        }
+        if (!window.L) return;
+
+        let m = window.map || window.__ladestierMap;
+        if (!m && !mapEl._leaflet_id) {
+            try {
+                m = L.map(mapEl, { zoomControl: true }).setView([48.2082, 16.3738], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(m);
+                window.map = m;
+                window.__ladestierMap = m;
+            } catch (err) {
+                console.warn('Leaflet init failed:', err);
+            }
+        }
+        if (m && typeof m.invalidateSize === 'function') {
+            try { m.invalidateSize(); } catch {}
+        }
+    }
+
+    // Expose safe modal open/close for all buttons
+    const MODAL_IDS = ['info-modal', 'api-modal', 'install-modal'];
+    window.openModal = function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
+        el.setAttribute('aria-hidden', 'false');
+    };
+    window.closeModal = function(id) {
+        const targets = id ? [id] : MODAL_IDS;
+        targets.forEach(mid => {
+            const el = document.getElementById(mid);
+            if (el) {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+                el.setAttribute('aria-hidden', 'true');
+            }
+        });
+    };
+
+    document.addEventListener('click', function(e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+
+        // Backdrop click
+        for (const mid of MODAL_IDS) {
+            if (t.id === mid) {
+                e.preventDefault();
+                window.closeModal(mid);
+                return;
+            }
+        }
+
+        // Inside modal: close / understood / cancel buttons
+        const modal = t.closest('#info-modal, #api-modal, #install-modal');
+        if (modal) {
+            const btn = t.closest('button, [role="button"], a');
+            if (btn) {
+                const label = ((btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '')).toLowerCase();
+                if (label.includes('schließ') || label.includes('schliess') || label.includes('verstanden') || label.includes('close') || label.includes('abbrechen')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.closeModal(modal.id);
+                    return;
+                }
+            }
+        }
+
+        // Header buttons
+        const btnInfo = t.closest('#btn-info');
+        if (btnInfo) { e.preventDefault(); window.openModal('info-modal'); return; }
+        const btnApi = t.closest('#btn-api-settings');
+        if (btnApi) { e.preventDefault(); window.openModal('api-modal'); return; }
+        const btnInstall = t.closest('#btn-install');
+        if (btnInstall) { e.preventDefault(); window.openModal('install-modal'); return; }
+    }, true);
+
+    // Dark mode toggle & full coverage
+    const btnTheme = document.getElementById('btn-theme');
+    function setDarkMode(enable) {
+        document.documentElement.classList.toggle('dark', enable);
+        document.body.classList.toggle('dark', enable);
+        try { localStorage.setItem('ladestier_theme', enable ? 'dark' : 'light'); } catch {}
+    }
+    if (btnTheme) {
+        btnTheme.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const next = !document.documentElement.classList.contains('dark');
+            setDarkMode(next);
+        }, true);
+    }
+
+    // Boot recovery
+    function boot() {
+        try {
+            if (localStorage.getItem('ladestier_theme') === 'dark') setDarkMode(true);
+        } catch {}
+        initLeafletSafe();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons(); } catch {}
+        }
+        try {
+            if (sessionStorage.getItem('ladestier_v46_route_open') === '1' && destInput && destInput.value.trim()) {
+                showStartRow();
+            }
+        } catch {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+    window.addEventListener('load', () => {
+        boot();
+        setTimeout(initLeafletSafe, 350);
+        setTimeout(initLeafletSafe, 1000);
     });
 })();
 </script>

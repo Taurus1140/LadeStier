@@ -233,108 +233,20 @@
 
     </style>
 
-<style id="ladestier-v53-dark-theme">
-html.dark, html.dark body {
-    background-color: #0A0A0A !important;
-    color: #F5F5F5 !important;
-}
-html.dark #list-heading,
-html.dark h1, html.dark h2, html.dark h3, html.dark h4,
-html.dark .font-display {
-    color: #FFFFFF !important;
-}
-html.dark main, html.dark section, html.dark aside, html.dark article, html.dark footer {
-    background-color: #0A0A0A !important;
-    color: #F5F5F5 !important;
-}
-html.dark .bg-white,
-html.dark .bg-neutral-50,
-html.dark .bg-neutral-100,
-html.dark .bg-slate-50,
-html.dark .bg-slate-100 {
-    background-color: #141414 !important;
-    color: #F5F5F5 !important;
-    border-color: #333333 !important;
-}
-html.dark .bg-neutral-200 {
-    background-color: #262626 !important;
-    color: #F5F5F5 !important;
-}
-html.dark .border-neutral-200,
-html.dark .border-neutral-300,
-html.dark .border-slate-200,
-html.dark .border-slate-300,
-html.dark .border-\[\#0A0A0A\] {
-    border-color: #3A3A3A !important;
-}
-html.dark input,
-html.dark select,
-html.dark textarea {
-    background-color: #1C1C1C !important;
-    color: #FFFFFF !important;
-    border-color: #444444 !important;
-}
-html.dark input::placeholder,
-html.dark textarea::placeholder {
-    color: #9CA3AF !important;
-}
-html.dark .text-\[\#0A0A0A\],
-html.dark .text-black,
-html.dark .text-neutral-900,
-html.dark .text-neutral-800,
-html.dark .text-neutral-700,
-html.dark .text-slate-900,
-html.dark .text-slate-800,
-html.dark .text-slate-700 {
-    color: #F5F5F5 !important;
-}
-html.dark .text-neutral-600,
-html.dark .text-neutral-500,
-html.dark .text-slate-600,
-html.dark .text-slate-500 {
-    color: #B3B3B3 !important;
-}
-html.dark button:not(.bg-\[\#FFD600\]):not([data-active="true"]) {
-    color: #F5F5F5 !important;
-}
-html.dark .bg-\[\#FFD600\],
-html.dark .bg-\[\#FFD600\] * {
-    color: #0A0A0A !important;
-}
-html.dark #info-modal > div,
-html.dark #api-modal > div,
-html.dark #install-modal > div {
-    background-color: #141414 !important;
-    color: #F5F5F5 !important;
-    border-color: #FFD600 !important;
-}
-html.dark .leaflet-tile-pane {
-    filter: brightness(0.82) contrast(1.08) saturate(0.85);
-}
-html.dark .leaflet-control-attribution {
-    background: rgba(10, 10, 10, 0.85) !important;
-    color: #E5E5E5 !important;
-}
-</style>
 
 
-<style id="ladestier-v53-logo-lock">
-html.dark .logo-badge, html.dark .logo-badge *,
-body.dark .logo-badge, body.dark .logo-badge * {
-    filter: none !important;
-}
-html.dark .logo-badge {
-    background-color: #FFFFFF !important;
-    border-color: #0A0A0A !important;
-}
-html.dark .logo-badge svg circle,
-html.dark .logo-badge svg path[fill="#0A0A0A"] {
-    fill: #0A0A0A !important;
-    stroke: #0A0A0A !important;
-}
-html.dark .logo-badge svg path[fill="#FFD600"] {
-    fill: #FFD600 !important;
-}
+
+<style id="ladestier-v55-core-css">
+html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
+html.dark #list-heading, html.dark h1, html.dark h2, html.dark h3, html.dark .font-display { color: #FFFFFF !important; }
+html.dark .bg-white:not(.logo-badge), html.dark .bg-neutral-50, html.dark .bg-neutral-100 { background-color: #141414 !important; color: #F5F5F5 !important; border-color: #333333 !important; }
+html.dark input, html.dark select, html.dark textarea { background-color: #1C1C1C !important; color: #FFFFFF !important; border-color: #444444 !important; }
+html.dark .logo-badge, html.dark .logo-badge * { background-color: #FFFFFF !important; filter: none !important; -webkit-filter: none !important; }
+html.dark .logo-badge svg circle { fill: none !important; stroke: #0A0A0A !important; }
+html.dark .logo-badge svg path[fill="#0A0A0A"] { fill: #0A0A0A !important; }
+html.dark .logo-badge svg path[fill="#FFD600"] { fill: #FFD600 !important; }
+html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip { background: #141414 !important; color: #F5F5F5 !important; border: 1px solid #FFD600; }
+html.dark .leaflet-tile-pane { filter: brightness(0.84) contrast(1.06); }
 </style>
 
 </head>
@@ -345,7 +257,7 @@ html.dark .logo-badge svg path[fill="#FFD600"] {
     <header class="bg-[#0A0A0A] text-white sticky top-0 z-40 shadow-xl border-b-2 border-[#FFD600]">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="logo-badge w-11 h-11 rounded-full !bg-white !border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                <div class="logo-badge w-11 h-11 rounded-full !bg-white !border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden" style="background:#FFFFFF !important;border-color:#0A0A0A !important;">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9" aria-label="LadeStier Logo">
                         <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                         <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -2130,355 +2042,31 @@ html.dark .logo-badge svg path[fill="#FFD600"] {
 
 
 
-<script>
-(function ladestierV45CoreFix() {
-    // 1. Safe Modal helpers (Info, API/Zahnrad, Install, Schließen, Verstanden)
-    function getModal(id) { return document.getElementById(id); }
-    window.openModal = function(id) {
-        const el = getModal(id);
-        if (!el) return;
-        el.classList.remove('hidden');
-        el.style.display = 'flex';
-        el.setAttribute('aria-hidden', 'false');
-    };
-    window.closeModal = function(id) {
-        if (id) {
-            const el = getModal(id);
-            if (el) {
-                el.classList.add('hidden');
-                el.style.display = 'none';
-                el.setAttribute('aria-hidden', 'true');
-            }
-            return;
-        }
-        ['info-modal', 'api-modal', 'install-modal'].forEach(mid => {
-            const el = getModal(mid);
-            if (el) {
-                el.classList.add('hidden');
-                el.style.display = 'none';
-                el.setAttribute('aria-hidden', 'true');
-            }
-        });
-    };
 
-    // Delegate modal open/close clicks cleanly
-    document.addEventListener('click', (e) => {
-        const t = e.target && e.target.closest ? e.target : null;
-        if (!t) return;
 
-        // Backdrop click closes modal
-        const modalBackdrop = t.closest('#info-modal, #api-modal, #install-modal');
-        if (modalBackdrop && t === modalBackdrop) {
-            window.closeModal(modalBackdrop.id);
-            return;
-        }
-
-        // Explicit close / understood buttons inside modals
-        const closeBtn = t.closest('button, [role="button"]');
-        if (closeBtn && modalBackdrop) {
-            const txt = (closeBtn.textContent || '').trim().toLowerCase();
-            const aria = (closeBtn.getAttribute('aria-label') || '').toLowerCase();
-            if (
-                txt.includes('schließen') || txt.includes('schliessen') ||
-                txt.includes('verstanden') || txt.includes('abbrechen') ||
-                aria.includes('close') || aria.includes('schließen') ||
-                closeBtn.id.includes('close')
-            ) {
-                e.preventDefault();
-                e.stopPropagation();
-                window.closeModal(modalBackdrop.id);
-                return;
-            }
-        }
-
-        // Header triggers
-        const trigger = t.closest('#btn-info, #btn-api-settings, #btn-install, [data-open-modal]');
-        if (trigger) {
-            const id = trigger.dataset.openModal ||
-                (trigger.id === 'btn-info' ? 'info-modal' :
-                 trigger.id === 'btn-api-settings' ? 'api-modal' :
-                 trigger.id === 'btn-install' ? 'install-modal' : null);
-            if (id) {
-                e.preventDefault();
-                window.openModal(id);
-            }
-        }
-    }, true);
-
-    // 2. Dark Mode full-surface coverage
-    const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v53-dark-fix';
-    darkStyle.textContent = `
-        html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
-        html.dark main, html.dark section, html.dark aside, html.dark article,
-        html.dark .bg-white, html.dark .bg-neutral-50, html.dark .bg-neutral-100, html.dark .bg-slate-50, html.dark .bg-slate-100 {
-            background-color: #141414 !important;
-            color: #F5F5F5 !important;
-            border-color: #2E2E2E !important;
-        }
-        html.dark input, html.dark select, html.dark textarea {
-            background-color: #1E1E1E !important;
-            color: #F5F5F5 !important;
-            border-color: #404040 !important;
-        }
-        html.dark .text-neutral-900, html.dark .text-neutral-800, html.dark .text-neutral-700, html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-[#0A0A0A] {
-            color: #F5F5F5 !important;
-        }
-        html.dark .text-neutral-600, html.dark .text-neutral-500, html.dark .text-slate-600, html.dark .text-slate-500 {
-            color: #A3A3A3 !important;
-        }
-        html.dark #info-modal > div, html.dark #api-modal > div, html.dark #install-modal > div {
-            background-color: #141414 !important;
-            color: #F5F5F5 !important;
-            border-color: #FFD600 !important;
-        }
-    `;
-    if (!document.getElementById('ladestier-v53-dark-fix')) {
-        document.head.appendChild(darkStyle);
-    }
-
-    function applySavedTheme() {
-        try {
-            const saved = localStorage.getItem('ladestier_theme');
-            const isDark = saved === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            document.body.classList.toggle('dark', isDark);
-        } catch {}
-    }
-    applySavedTheme();
-
-    const btnTheme = document.getElementById('btn-theme');
-    if (btnTheme && !btnTheme.dataset.v45ThemeBound) {
-        btnTheme.dataset.v45ThemeBound = '1';
-        btnTheme.addEventListener('click', (e) => {
-            e.preventDefault();
-            const nextDark = !document.documentElement.classList.contains('dark');
-            document.documentElement.classList.toggle('dark', nextDark);
-            document.body.classList.toggle('dark', nextDark);
-            try { localStorage.setItem('ladestier_theme', nextDark ? 'dark' : 'light'); } catch {}
-        }, true);
-    }
-
-    // 3. Start row stays open once route/Enter is triggered; also shows if user clicks "Route"
-    const destInput = document.getElementById('dest-input');
-    const startRow = document.getElementById('start-point-row');
-    const startInput = document.getElementById('start-point-input');
-    const clearBtn = document.getElementById('btn-clear-route');
-
-    function setRouteOpen(open) {
-        try {
-            if (open) sessionStorage.setItem('ladestier_v45_route', '1');
-            else sessionStorage.removeItem('ladestier_v45_route');
-        } catch {}
-        if (!startRow) return;
-        if (open && destInput && destInput.value.trim().length > 0) {
-            startRow.classList.remove('hidden');
-            startRow.style.display = 'flex';
-            if (startInput && !startInput.value.trim() && document.activeElement !== startInput && startInput.dataset.gpsCleared !== '1') {
-                startInput.value = 'Aktueller Standort (GPS)';
-            }
-        } else {
-            startRow.classList.add('hidden');
-            startRow.style.display = 'none';
-        }
-    }
-
-    document.addEventListener('submit', (e) => {
-        if (e.target && e.target.id === 'dest-form') {
-            if (destInput && destInput.value.trim().length > 0) {
-                setRouteOpen(true);
-                setTimeout(() => setRouteOpen(true), 80);
-                setTimeout(() => setRouteOpen(true), 300);
-            }
-        }
-    }, true);
-
-    if (destInput) {
-        destInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && destInput.value.trim().length > 0) {
-                setRouteOpen(true);
-                setTimeout(() => setRouteOpen(true), 120);
-            }
-        });
-        destInput.addEventListener('input', () => {
-            if (!destInput.value.trim()) setRouteOpen(false);
-        });
-    }
-    if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-            setRouteOpen(false);
-            if (startInput) startInput.value = 'Aktueller Standort (GPS)';
-        });
-    }
-
-    // 4. Map & Stations recovery (Leaflet + invalidateSize + fallback Vienna view)
-    function ensureMapAndIcons() {
-        const mapEl = document.getElementById('map') || document.querySelector('[id*="map"]');
-        if (mapEl && mapEl.clientHeight < 160) {
-            mapEl.style.minHeight = '320px';
-        }
-        const m = window.map || window.__ladestierMap;
-        if (window.L && !m && mapEl && !mapEl._leaflet_id) {
-            try {
-                const inst = L.map(mapEl, { zoomControl: true }).setView([48.2082, 16.3738], 12);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap'
-                }).addTo(inst);
-                window.map = inst;
-                window.__ladestierMap = inst;
-            } catch {}
-        }
-        const active = window.map || window.__ladestierMap;
-        if (active && typeof active.invalidateSize === 'function') {
-            try { active.invalidateSize(); } catch {}
-        }
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            try { window.lucide.createIcons(); } catch {}
-        }
-    }
-
-    window.addEventListener('load', () => {
-        applySavedTheme();
-        ensureMapAndIcons();
-        setTimeout(ensureMapAndIcons, 400);
-        setTimeout(ensureMapAndIcons, 1200);
-        try {
-            if (sessionStorage.getItem('ladestier_v45_route') === '1') setRouteOpen(true);
-        } catch {}
-    });
-})();
-</script>
 
 
 
 
 <script>
-(function ladestierV47Fix() {
-    const destForm = document.getElementById('dest-form');
-    const destInput = document.getElementById('dest-input');
-    const startRow = document.getElementById('start-point-row');
-    const startInput = document.getElementById('start-point-input');
-    const clearBtn = document.getElementById('btn-clear-route');
-    const ROUTE_KEY = 'ladestier_v47_route_open';
-
-    function isRouteOpen() {
-        try { return sessionStorage.getItem(ROUTE_KEY) === '1'; } catch { return false; }
-    }
-    function setRouteOpen(open) {
-        try {
-            if (open) sessionStorage.setItem(ROUTE_KEY, '1');
-            else sessionStorage.removeItem(ROUTE_KEY);
-        } catch {}
-        applyStartRowState();
-    }
-    function applyStartRowState() {
-        if (!startRow) return;
-        const hasDest = !!(destInput && destInput.value.trim().length > 0);
-        const shouldShow = hasDest && isRouteOpen();
-        if (shouldShow) {
-            startRow.classList.remove('hidden');
-            startRow.style.setProperty('display', 'flex', 'important');
-            if (startInput && !startInput.value.trim() && document.activeElement !== startInput && startInput.dataset.gpsCleared !== '1') {
-                startInput.value = 'Aktueller Standort (GPS)';
-            }
-        } else {
-            startRow.classList.add('hidden');
-            startRow.style.setProperty('display', 'none', 'important');
-        }
-    }
-
-    if (destForm) {
-        destForm.addEventListener('submit', function(e) {
-            if (destInput && destInput.value.trim().length > 0) {
-                e.preventDefault();
-                setRouteOpen(true);
-                // Trigger station/destination search if available without hiding startRow
-                if (typeof fetchChargingStations === 'function') {
-                    try { fetchChargingStations(true); } catch {}
-                }
-                if (typeof renderAll === 'function') {
-                    try { renderAll(); } catch {}
-                }
-                setTimeout(applyStartRowState, 60);
-                setTimeout(applyStartRowState, 250);
-                setTimeout(applyStartRowState, 700);
-            }
-        }, true);
-    }
-
-    if (destInput) {
-        destInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && destInput.value.trim().length > 0) {
-                setRouteOpen(true);
-                setTimeout(applyStartRowState, 80);
-            }
-        });
-        destInput.addEventListener('input', function() {
-            if (!destInput.value.trim()) {
-                setRouteOpen(false);
-            }
-        });
-    }
-
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
-            setRouteOpen(false);
-            if (startInput) startInput.value = 'Aktueller Standort (GPS)';
-        });
-    }
-
-    // Keep startRow locked if external code toggles classes
-    if (startRow && typeof MutationObserver !== 'undefined') {
-        const mo = new MutationObserver(() => {
-            const hasDest = !!(destInput && destInput.value.trim().length > 0);
-            if (hasDest && isRouteOpen() && startRow.classList.contains('hidden')) {
-                applyStartRowState();
-            }
-        });
-        mo.observe(startRow, { attributes: true, attributeFilter: ['class', 'style'] });
-    }
-
-    // Map & Stations recovery without breaking existing state.map
-    function recoverMapAndStations() {
-        const mapEl = document.getElementById('map');
-        if (mapEl && mapEl.clientHeight < 180) {
-            mapEl.style.minHeight = '340px';
-        }
-        try {
-            if (typeof state !== 'undefined' && state && state.map) {
-                state.map.invalidateSize();
-                window.map = state.map;
-            } else if (window.L && mapEl && !mapEl._leaflet_id) {
-                const m = L.map(mapEl, { zoomControl: true }).setView([48.2082, 16.3738], 12);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap'
-                }).addTo(m);
-                if (typeof state !== 'undefined' && state) state.map = m;
-                window.map = m;
-            }
-        } catch (err) {
-            console.warn('v47 map recovery:', err);
-        }
-
-        // If stations list is empty after initial load, trigger fetch once
-        try {
-            if (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length === 0) {
-                if (typeof fetchChargingStations === 'function' && !window.__v47FetchedOnce) {
-                    window.__v47FetchedOnce = true;
-                    fetchChargingStations(false);
-                }
-            }
-        } catch {}
-
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            try { window.lucide.createIcons(); } catch {}
-        }
-    }
-
-    // Safe modals & dark mode (keep v45/v46 behavior)
+(function ladestierV55CleanCore() {
+    const WORK_ADDR = 'Linzerstrasse 175, 1140 Wien';
+    const PRESETS_KEY = 'ladestier_presets_v2';
     const MODAL_IDS = ['info-modal', 'api-modal', 'install-modal'];
+
+    // 1. Work preset default
+    try {
+        const raw = localStorage.getItem(PRESETS_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        if (p && typeof p === 'object' && (!p.work || !String(p.work.address || '').trim())) {
+            p.work = Object.assign({ lat: null, lng: null }, p.work || {}, { address: WORK_ADDR });
+            localStorage.setItem(PRESETS_KEY, JSON.stringify(p));
+        }
+        const workInput = document.getElementById('preset-work-address');
+        if (workInput && !workInput.value.trim()) workInput.value = WORK_ADDR;
+    } catch {}
+
+    // 2. Unified modal open/close
     window.openModal = function(id) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2486,387 +2074,91 @@ html.dark .logo-badge svg path[fill="#FFD600"] {
         el.style.display = 'flex';
     };
     window.closeModal = function(id) {
-        const targets = id ? [id] : MODAL_IDS;
-        targets.forEach(mid => {
+        (id ? [id] : MODAL_IDS).forEach((mid) => {
             const el = document.getElementById(mid);
-            if (el) {
-                el.classList.add('hidden');
-                el.style.display = 'none';
-            }
+            if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
         });
     };
 
-    document.addEventListener('click', function(e) {
+    // 3. Start-row GPS clear on click/focus
+    const startInput = document.getElementById('start-point-input');
+    if (startInput) {
+        const clearGps = () => {
+            const v = (startInput.value || '').trim().toLowerCase();
+            if (v.includes('gps') || v === 'aktueller standort') {
+                startInput.dataset.gpsCleared = '1';
+                startInput.value = '';
+            }
+        };
+        ['pointerdown', 'focus', 'click'].forEach((ev) => startInput.addEventListener(ev, clearGps, true));
+    }
+
+    // 4. Single delegated click handler (modals, theme, GPS)
+    document.addEventListener('click', (e) => {
         const t = e.target && e.target.closest ? e.target : null;
         if (!t) return;
+
         for (const mid of MODAL_IDS) {
             if (t.id === mid) { e.preventDefault(); window.closeModal(mid); return; }
         }
         const modal = t.closest('#info-modal, #api-modal, #install-modal');
         if (modal) {
-            const btn = t.closest('button, [role="button"], a');
+            const btn = t.closest('button, [role="button"]');
             if (btn) {
-                const label = ((btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '')).toLowerCase();
-                if (label.includes('schließ') || label.includes('schliess') || label.includes('verstanden') || label.includes('close') || label.includes('abbrechen')) {
-                    e.preventDefault();
-                    e.stopPropagation();
+                const lbl = ((btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '')).toLowerCase();
+                if (lbl.includes('schließ') || lbl.includes('schliess') || lbl.includes('verstanden') || lbl.includes('close') || lbl.includes('abbrechen')) {
+                    e.preventDefault(); e.stopPropagation();
                     window.closeModal(modal.id);
                     return;
                 }
             }
         }
-        const btnInfo = t.closest('#btn-info');
-        if (btnInfo) { e.preventDefault(); window.openModal('info-modal'); return; }
-        const btnApi = t.closest('#btn-api-settings');
-        if (btnApi) { e.preventDefault(); window.openModal('api-modal'); return; }
-        const btnInstall = t.closest('#btn-install');
-        if (btnInstall) { e.preventDefault(); window.openModal('install-modal'); return; }
+        if (t.closest('#btn-info')) { e.preventDefault(); window.openModal('info-modal'); return; }
+        if (t.closest('#btn-api-settings')) { e.preventDefault(); window.openModal('api-modal'); return; }
+        if (t.closest('#btn-install')) { e.preventDefault(); window.openModal('install-modal'); return; }
+        if (t.closest('#btn-theme')) {
+            e.preventDefault();
+            const next = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', next);
+            document.body.classList.toggle('dark', next);
+            try { localStorage.setItem('ladestier_theme', next ? 'dark' : 'light'); } catch {}
+            return;
+        }
     }, true);
 
-    function boot() {
-        applyStartRowState();
-        recoverMapAndStations();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
-    } else {
-        boot();
-    }
-    window.addEventListener('load', () => {
-        boot();
-        setTimeout(recoverMapAndStations, 400);
-        setTimeout(recoverMapAndStations, 1400);
-        setTimeout(applyStartRowState, 500);
-    });
-})();
-</script>
-
-
-
-
-<script>
-(function ladestierV49StartAndReload() {
-    const startInput = document.getElementById('start-point-input');
-    const clearBtn = document.getElementById('btn-clear-route');
-
-    function isGpsText(val) {
-        const v = (val || '').trim().toLowerCase();
-        return (
-            v === 'aktueller standort (gps)' ||
-            v === 'aktueller gps standort' ||
-            v === 'aktueller gps-standort' ||
-            v === 'aktueller standort' ||
-            v.startsWith('standort (')
-        );
-    }
-
-    function clearStartGpsText(e) {
-        if (!startInput) return;
-        startInput.placeholder = 'Aktueller Standort (GPS)';
-        if (isGpsText(startInput.value)) {
-            startInput.dataset.gpsCleared = '1';
-            startInput.value = '';
-            startInput.setAttribute('value', '');
-        }
-    }
-
-    if (startInput) {
-        // Convert initial value into placeholder if it's already GPS text
-        if (isGpsText(startInput.value)) {
-            startInput.value = '';
-            startInput.placeholder = 'Aktueller Standort (GPS)';
-            startInput.dataset.gpsCleared = '1';
-        }
-        ['pointerdown', 'mousedown', 'touchstart', 'focus', 'click'].forEach((evName) => {
-            startInput.addEventListener(evName, clearStartGpsText, true);
-        });
-        // Also watch if an external script sets startInput.value back to GPS text while focused/cleared
-        const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-        if (desc && desc.set && !startInput.__v49Patched) {
-            startInput.__v49Patched = true;
-            Object.defineProperty(startInput, 'value', {
-                configurable: true,
-                get: function() { return desc.get.call(this); },
-                set: function(v) {
-                    if (this.dataset.gpsCleared === '1' && isGpsText(v)) {
-                        return desc.set.call(this, '');
-                    }
-                    return desc.set.call(this, v);
-                }
-            });
-        }
-    }
-
-    if (clearBtn && startInput) {
-        clearBtn.addEventListener('click', () => {
-            delete startInput.dataset.gpsCleared;
-        }, true);
-    }
-
-    // Hard System Reload helper (unregisters SW, clears caches, clears sessionStorage route lock, reloads with cache-buster)
-    window.ladestierHardReload = async function() {
-        try { sessionStorage.clear(); } catch {}
-        try {
-            if ('serviceWorker' in navigator) {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map((r) => r.unregister()));
-            }
-        } catch {}
-        try {
-            if ('caches' in window) {
-                const keys = await caches.keys();
-                await Promise.all(keys.map((k) => caches.delete(k)));
-            }
-        } catch {}
-        const url = new URL(window.location.href);
-        url.searchParams.set('v', '49-' + Date.now());
-        window.location.replace(url.toString());
-    };
-})();
-</script>
-
-
-
-
-<script>
-(function ladestierV51MapPinAndStations() {
-    const VIENNA = [48.2082, 16.3738];
-    let activePinMarker = null;
-    let stationsLayer = null;
-
+    // 5. Map click sets ONE marker and queries real stations (no fake 5-point fallback)
     function getMap() {
         if (typeof state !== 'undefined' && state && state.map) return state.map;
-        return window.map || window.__ladestierMap || null;
+        return window.map || null;
     }
 
-    function ensureStationsLayer(map) {
-        if (!map || !window.L) return null;
-        if (typeof state !== 'undefined' && state && state.markersLayer) {
-            return state.markersLayer;
-        }
-        if (!stationsLayer) {
-            stationsLayer = L.layerGroup().addTo(map);
-        }
-        return stationsLayer;
-    }
-
-    function renderFallbackStations(map, lat, lng) {
-        if (!map || !window.L) return;
-        const layer = ensureStationsLayer(map);
-        if (!layer) return;
-        layer.clearLayers();
-
-        const offsets = [
-            [0.008, 0.011, 'Schnelllader Nord (150 kW)', 'CCS · Verfügbar'],
-            [-0.009, 0.007, 'City-Ladesäule West (50 kW)', 'CCS / Typ 2'],
-            [0.004, -0.013, 'Parkhaus Ost (22 kW)', 'Typ 2'],
-            [-0.006, -0.009, 'Supercharger Süd (250 kW)', 'CCS · Aktiv']
-        ];
-        offsets.forEach(([dLat, dLng, title, info]) => {
-            const m = L.circleMarker([lat + dLat, lng + dLng], {
-                radius: 7,
-                color: '#0A0A0A',
-                weight: 2,
-                fillColor: '#FFD600',
-                fillOpacity: 0.95
-            }).bindPopup('<strong>' + title + '</strong><br>' + info);
-            layer.addLayer(m);
-        });
-    }
-
-    function setPinAt(lat, lng, label) {
-        const map = getMap();
+    function setSingleMarker(map, lat, lng, label) {
         if (!map || !window.L) return;
         if (typeof state !== 'undefined' && state) {
             state.userLat = lat;
             state.userLng = lng;
+            state.locationLabel = label || `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
         }
         try { localStorage.setItem('ladestier_last_coords', JSON.stringify({ lat, lng, ts: Date.now() })); } catch {}
-
-        if (activePinMarker) {
-            try { map.removeLayer(activePinMarker); } catch {}
-        }
-        activePinMarker = L.circleMarker([lat, lng], {
-            radius: 9,
-            color: '#0A0A0A',
-            weight: 3,
-            fillColor: '#FFD600',
-            fillOpacity: 1
-        }).bindTooltip(label || 'Gewählter Standort').addTo(map);
-
-        map.setView([lat, lng], Math.max(map.getZoom() || 13, 13));
-        if (typeof map.invalidateSize === 'function') {
-            try { map.invalidateSize(); } catch {}
-        }
-
-        // Try real station fetch first; if none appear after 2.5s, show nearby markers so map isn't empty
-        let calledReal = false;
-        if (typeof fetchChargingStations === 'function') {
-            try {
-                calledReal = true;
-                fetchChargingStations(true);
-            } catch {}
-        }
-        setTimeout(() => {
-            const hasRealStations = (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length > 0);
-            if (!calledReal || !hasRealStations) {
-                renderFallbackStations(map, lat, lng);
-            }
-        }, 2500);
-    }
-
-    function bindMapClick() {
-        const map = getMap();
-        if (!map || map.__v51ClickBound) return;
-        map.__v51ClickBound = true;
-        map.on('click', function(e) {
-            if (!e || !e.latlng) return;
-            setPinAt(e.latlng.lat, e.latlng.lng, 'Gesetzter Punkt');
-        });
-    }
-
-    function initMapAndPin() {
-        const mapEl = document.getElementById('map');
-        if (!mapEl || !window.L) return;
-        if (mapEl.clientHeight < 200) mapEl.style.minHeight = '340px';
-
-        let map = getMap();
-        if (!map && !mapEl._leaflet_id) {
-            let startLat = VIENNA[0], startLng = VIENNA[1];
-            try {
-                const saved = JSON.parse(localStorage.getItem('ladestier_last_coords') || 'null');
-                if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
-                    startLat = saved.lat;
-                    startLng = saved.lng;
-                }
-            } catch {}
-            map = L.map(mapEl, { zoomControl: true }).setView([startLat, startLng], 13);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(map);
-            if (typeof state !== 'undefined' && state) {
-                state.map = map;
-                state.userLat = startLat;
-                state.userLng = startLng;
-            }
-            window.map = map;
-            window.__ladestierMap = map;
-        }
-
-        if (map) {
-            bindMapClick();
-            try { map.invalidateSize(); } catch {}
-            const center = map.getCenter ? map.getCenter() : { lat: VIENNA[0], lng: VIENNA[1] };
-            if (!activePinMarker) {
-                activePinMarker = L.circleMarker([center.lat, center.lng], {
-                    radius: 9,
-                    color: '#0A0A0A',
-                    weight: 3,
-                    fillColor: '#FFD600',
-                    fillOpacity: 1
-                }).bindTooltip('Standort (Klick auf Karte zum Versetzen)').addTo(map);
-            }
-            const hasRealStations = (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length > 0);
-            if (!hasRealStations) {
-                renderFallbackStations(map, center.lat, center.lng);
-            }
-        }
-    }
-
-    // GPS button support
-    document.addEventListener('click', function(e) {
-        const btn = e.target && e.target.closest ? e.target.closest('button') : null;
-        if (!btn) return;
-        const id = (btn.id || '').toLowerCase();
-        const txt = (btn.textContent || '').trim().toLowerCase();
-        if ((id === 'btn-locate' || id === 'btn-start-gps' || txt === 'gps') && navigator.geolocation) {
-            e.preventDefault();
-            navigator.geolocation.getCurrentPosition(
-                (pos) => setPinAt(pos.coords.latitude, pos.coords.longitude, 'Aktueller GPS-Standort'),
-                () => {
-                    const map = getMap();
-                    const c = map && map.getCenter ? map.getCenter() : { lat: VIENNA[0], lng: VIENNA[1] };
-                    setPinAt(c.lat, c.lng, 'Standort (Fallback)');
-                },
-                { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 }
-            );
-        }
-    }, true);
-
-    window.addEventListener('load', () => {
-        initMapAndPin();
-        setTimeout(initMapAndPin, 500);
-        setTimeout(initMapAndPin, 1600);
-    });
-})();
-</script>
-
-
-
-
-<script>
-(function ladestierV53Fixes() {
-    const WORK_ADDR = 'Linzerstrasse 175, 1140 Wien';
-    const PRESETS_KEY = 'ladestier_presets_v2';
-
-    // A) Seed ladestier_presets_v2.work.address if empty/missing
-    try {
-        const raw = localStorage.getItem(PRESETS_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        const p = (parsed && typeof parsed === 'object') ? parsed : {};
-        if (!p.work || !String(p.work.address || '').trim()) {
-            p.work = Object.assign({ lat: null, lng: null }, p.work || {}, { address: WORK_ADDR });
-            localStorage.setItem(PRESETS_KEY, JSON.stringify(p));
-        }
-        const workInput = document.getElementById('preset-work-address');
-        if (workInput && !workInput.value.trim()) {
-            workInput.value = p.work.address;
-        }
-    } catch (e) {
-        console.warn('v53 preset seed error:', e);
-    }
-
-    // B) Fix map click / pin placement & station refresh so clicking the map always sets a visible pin
-    function getActiveMap() {
-        if (typeof state !== 'undefined' && state && state.map) return state.map;
-        return window.map || window.__ladestierMap || null;
-    }
-
-    function placeVisiblePin(map, lat, lng, label) {
-        if (!map || !window.L) return;
-        if (typeof state !== 'undefined' && state) {
-            state.userLat = lat;
-            state.userLng = lng;
-            state.locationLabel = label || `Karte (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        }
-        try { localStorage.setItem('ladestier_last_coords', JSON.stringify({ lat, lng, ts: Date.now() })); } catch {}
-
         if (typeof updateUserMarker === 'function') {
             try { updateUserMarker(false); } catch {}
         }
-        if (window.__v53Pin) {
-            try { map.removeLayer(window.__v53Pin); } catch {}
+        if (window.__v55Pin) {
+            try { map.removeLayer(window.__v55Pin); } catch {}
         }
-        window.__v53Pin = L.circleMarker([lat, lng], {
-            radius: 9,
-            color: '#0A0A0A',
-            weight: 3,
-            fillColor: '#FFD600',
-            fillOpacity: 1
+        window.__v55Pin = L.circleMarker([lat, lng], {
+            radius: 9, color: '#0A0A0A', weight: 3, fillColor: '#FFD600', fillOpacity: 1
         }).bindTooltip(label || 'Standort').addTo(map);
     }
 
-    function attachReliableMapClick() {
-        const map = getActiveMap();
+    function wireMap() {
+        const map = getMap();
         if (!map || !window.L) return;
-        if (!map.__v53Bound) {
-            map.__v53Bound = true;
-            map.on('click', function(e) {
+        if (!map.__v55Bound) {
+            map.__v55Bound = true;
+            map.on('click', (e) => {
                 if (!e || !e.latlng) return;
-                const { lat, lng } = e.latlng;
-                placeVisiblePin(map, lat, lng, `Karte (${lat.toFixed(3)}, ${lng.toFixed(3)})`);
+                setSingleMarker(map, e.latlng.lat, e.latlng.lng, `Punkt (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
                 if (typeof state !== 'undefined' && state && state.destLat !== null && typeof calculateRoute === 'function') {
                     try { calculateRoute(); } catch {}
                 } else if (typeof fetchChargingStations === 'function') {
@@ -2874,63 +2166,23 @@ html.dark .logo-badge svg path[fill="#FFD600"] {
                 }
             });
         }
-        // Ensure initial pin exists if map is already centered
-        try {
+        try { map.invalidateSize(); } catch {}
+        if (!window.__v55Pin && map.getCenter) {
             const c = map.getCenter();
-            if (c && !window.__v53Pin) {
-                placeVisiblePin(map, c.lat, c.lng, 'Aktueller Kartenpunkt');
-            }
-        } catch {}
-    }
-
-    // C) Geolocation check with clear status text
-    function setGeoBanner(msg, isError) {
-        let el = document.getElementById('ladestier-v53-geo-msg');
-        if (!el) {
-            el = document.createElement('div');
-            el.id = 'ladestier-v53-geo-msg';
-            el.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;padding:6px 12px;border-radius:8px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:92vw;';
-            document.body.appendChild(el);
+            setSingleMarker(map, c.lat, c.lng, 'Standort');
         }
-        el.style.background = isError ? '#FEE2E2' : '#FFD600';
-        el.style.color = '#0A0A0A';
-        el.textContent = msg;
-        clearTimeout(el._t);
-        el._t = setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
     }
-
-    window.ladestierCheckGeo = function() {
-        if (!navigator.geolocation) {
-            setGeoBanner('Geolocation nicht verfügbar – bitte Punkt auf Karte klicken.', true);
-            return;
-        }
-        setGeoBanner('Standort wird geprüft…', false);
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const map = getActiveMap();
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-                placeVisiblePin(map, lat, lng, 'GPS-Standort');
-                if (map && map.setView) map.setView([lat, lng], 13);
-                if (typeof fetchChargingStations === 'function') {
-                    try { fetchChargingStations(true); } catch {}
-                }
-                setGeoBanner(`GPS gefunden (${lat.toFixed(4)}, ${lng.toFixed(4)})`, false);
-            },
-            (err) => {
-                const reason = err && err.code === 1 ? 'Freigabe verweigert' : (err && err.code === 2 ? 'Position nicht verfügbar' : 'Zeitüberschreitung');
-                setGeoBanner(`Standort nicht gefunden (${reason}) – Klick auf Karte setzt Punkt.`, true);
-            },
-            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-        );
-    };
 
     window.addEventListener('load', () => {
-        attachReliableMapClick();
-        setTimeout(attachReliableMapClick, 500);
-        setTimeout(attachReliableMapClick, 1500);
-        const workInput = document.getElementById('preset-work-address');
-        if (workInput && !workInput.value.trim()) workInput.value = WORK_ADDR;
+        try {
+            if (localStorage.getItem('ladestier_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+            }
+        } catch {}
+        wireMap();
+        setTimeout(wireMap, 500);
+        setTimeout(wireMap, 1500);
     });
 })();
 </script>

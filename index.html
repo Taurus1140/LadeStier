@@ -2102,7 +2102,7 @@
 
     // 2. Dark Mode full-surface coverage
     const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v46-dark-fix';
+    darkStyle.id = 'ladestier-v48-dark-fix';
     darkStyle.textContent = `
         html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
         html.dark main, html.dark section, html.dark aside, html.dark article,
@@ -2128,7 +2128,7 @@
             border-color: #FFD600 !important;
         }
     `;
-    if (!document.getElementById('ladestier-v46-dark-fix')) {
+    if (!document.getElementById('ladestier-v48-dark-fix')) {
         document.head.appendChild(darkStyle);
     }
 
@@ -2169,7 +2169,7 @@
         if (open && destInput && destInput.value.trim().length > 0) {
             startRow.classList.remove('hidden');
             startRow.style.display = 'flex';
-            if (startInput && !startInput.value.trim()) {
+            if (startInput && !startInput.value.trim() && document.activeElement !== startInput && startInput.dataset.gpsCleared !== '1') {
                 startInput.value = 'Aktueller Standort (GPS)';
             }
         } else {
@@ -2246,72 +2246,139 @@
 </script>
 
 
+
+
 <script>
-(function ladestierV46Recovery() {
-    // Prevent accidental form reload on #dest-form
+(function ladestierV47Fix() {
     const destForm = document.getElementById('dest-form');
     const destInput = document.getElementById('dest-input');
     const startRow = document.getElementById('start-point-row');
     const startInput = document.getElementById('start-point-input');
+    const clearBtn = document.getElementById('btn-clear-route');
+    const ROUTE_KEY = 'ladestier_v47_route_open';
 
-    function showStartRow() {
-        if (!startRow || !destInput) return;
-        if (destInput.value.trim().length > 0) {
+    function isRouteOpen() {
+        try { return sessionStorage.getItem(ROUTE_KEY) === '1'; } catch { return false; }
+    }
+    function setRouteOpen(open) {
+        try {
+            if (open) sessionStorage.setItem(ROUTE_KEY, '1');
+            else sessionStorage.removeItem(ROUTE_KEY);
+        } catch {}
+        applyStartRowState();
+    }
+    function applyStartRowState() {
+        if (!startRow) return;
+        const hasDest = !!(destInput && destInput.value.trim().length > 0);
+        const shouldShow = hasDest && isRouteOpen();
+        if (shouldShow) {
             startRow.classList.remove('hidden');
-            startRow.style.display = 'flex';
-            if (startInput && !startInput.value.trim()) {
+            startRow.style.setProperty('display', 'flex', 'important');
+            if (startInput && !startInput.value.trim() && document.activeElement !== startInput && startInput.dataset.gpsCleared !== '1') {
                 startInput.value = 'Aktueller Standort (GPS)';
             }
-            try { sessionStorage.setItem('ladestier_v46_route_open', '1'); } catch {}
+        } else {
+            startRow.classList.add('hidden');
+            startRow.style.setProperty('display', 'none', 'important');
         }
     }
 
     if (destForm) {
         destForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            showStartRow();
-            setTimeout(showStartRow, 50);
-            setTimeout(showStartRow, 250);
-            setTimeout(showStartRow, 600);
+            if (destInput && destInput.value.trim().length > 0) {
+                e.preventDefault();
+                setRouteOpen(true);
+                // Trigger station/destination search if available without hiding startRow
+                if (typeof fetchChargingStations === 'function') {
+                    try { fetchChargingStations(true); } catch {}
+                }
+                if (typeof renderAll === 'function') {
+                    try { renderAll(); } catch {}
+                }
+                setTimeout(applyStartRowState, 60);
+                setTimeout(applyStartRowState, 250);
+                setTimeout(applyStartRowState, 700);
+            }
         }, true);
     }
 
-    // Ensure #map exists and Leaflet renders tiles reliably
-    function initLeafletSafe() {
-        const mapEl = document.getElementById('map');
-        if (!mapEl) return;
-        if (!mapEl.style.height && mapEl.clientHeight < 180) {
-            mapEl.style.height = '340px';
-        }
-        if (!window.L) return;
+    if (destInput) {
+        destInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && destInput.value.trim().length > 0) {
+                setRouteOpen(true);
+                setTimeout(applyStartRowState, 80);
+            }
+        });
+        destInput.addEventListener('input', function() {
+            if (!destInput.value.trim()) {
+                setRouteOpen(false);
+            }
+        });
+    }
 
-        let m = window.map || window.__ladestierMap;
-        if (!m && !mapEl._leaflet_id) {
-            try {
-                m = L.map(mapEl, { zoomControl: true }).setView([48.2082, 16.3738], 12);
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            setRouteOpen(false);
+            if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+        });
+    }
+
+    // Keep startRow locked if external code toggles classes
+    if (startRow && typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(() => {
+            const hasDest = !!(destInput && destInput.value.trim().length > 0);
+            if (hasDest && isRouteOpen() && startRow.classList.contains('hidden')) {
+                applyStartRowState();
+            }
+        });
+        mo.observe(startRow, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    // Map & Stations recovery without breaking existing state.map
+    function recoverMapAndStations() {
+        const mapEl = document.getElementById('map');
+        if (mapEl && mapEl.clientHeight < 180) {
+            mapEl.style.minHeight = '340px';
+        }
+        try {
+            if (typeof state !== 'undefined' && state && state.map) {
+                state.map.invalidateSize();
+                window.map = state.map;
+            } else if (window.L && mapEl && !mapEl._leaflet_id) {
+                const m = L.map(mapEl, { zoomControl: true }).setView([48.2082, 16.3738], 12);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
                     attribution: '&copy; OpenStreetMap'
                 }).addTo(m);
+                if (typeof state !== 'undefined' && state) state.map = m;
                 window.map = m;
-                window.__ladestierMap = m;
-            } catch (err) {
-                console.warn('Leaflet init failed:', err);
             }
+        } catch (err) {
+            console.warn('v47 map recovery:', err);
         }
-        if (m && typeof m.invalidateSize === 'function') {
-            try { m.invalidateSize(); } catch {}
+
+        // If stations list is empty after initial load, trigger fetch once
+        try {
+            if (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length === 0) {
+                if (typeof fetchChargingStations === 'function' && !window.__v47FetchedOnce) {
+                    window.__v47FetchedOnce = true;
+                    fetchChargingStations(false);
+                }
+            }
+        } catch {}
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons(); } catch {}
         }
     }
 
-    // Expose safe modal open/close for all buttons
+    // Safe modals & dark mode (keep v45/v46 behavior)
     const MODAL_IDS = ['info-modal', 'api-modal', 'install-modal'];
     window.openModal = function(id) {
         const el = document.getElementById(id);
         if (!el) return;
         el.classList.remove('hidden');
         el.style.display = 'flex';
-        el.setAttribute('aria-hidden', 'false');
     };
     window.closeModal = function(id) {
         const targets = id ? [id] : MODAL_IDS;
@@ -2320,25 +2387,16 @@
             if (el) {
                 el.classList.add('hidden');
                 el.style.display = 'none';
-                el.setAttribute('aria-hidden', 'true');
             }
         });
     };
 
     document.addEventListener('click', function(e) {
-        const t = e.target;
-        if (!t || !t.closest) return;
-
-        // Backdrop click
+        const t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
         for (const mid of MODAL_IDS) {
-            if (t.id === mid) {
-                e.preventDefault();
-                window.closeModal(mid);
-                return;
-            }
+            if (t.id === mid) { e.preventDefault(); window.closeModal(mid); return; }
         }
-
-        // Inside modal: close / understood / cancel buttons
         const modal = t.closest('#info-modal, #api-modal, #install-modal');
         if (modal) {
             const btn = t.closest('button, [role="button"], a');
@@ -2352,8 +2410,6 @@
                 }
             }
         }
-
-        // Header buttons
         const btnInfo = t.closest('#btn-info');
         if (btnInfo) { e.preventDefault(); window.openModal('info-modal'); return; }
         const btnApi = t.closest('#btn-api-settings');
@@ -2362,36 +2418,9 @@
         if (btnInstall) { e.preventDefault(); window.openModal('install-modal'); return; }
     }, true);
 
-    // Dark mode toggle & full coverage
-    const btnTheme = document.getElementById('btn-theme');
-    function setDarkMode(enable) {
-        document.documentElement.classList.toggle('dark', enable);
-        document.body.classList.toggle('dark', enable);
-        try { localStorage.setItem('ladestier_theme', enable ? 'dark' : 'light'); } catch {}
-    }
-    if (btnTheme) {
-        btnTheme.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const next = !document.documentElement.classList.contains('dark');
-            setDarkMode(next);
-        }, true);
-    }
-
-    // Boot recovery
     function boot() {
-        try {
-            if (localStorage.getItem('ladestier_theme') === 'dark') setDarkMode(true);
-        } catch {}
-        initLeafletSafe();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            try { window.lucide.createIcons(); } catch {}
-        }
-        try {
-            if (sessionStorage.getItem('ladestier_v46_route_open') === '1' && destInput && destInput.value.trim()) {
-                showStartRow();
-            }
-        } catch {}
+        applyStartRowState();
+        recoverMapAndStations();
     }
 
     if (document.readyState === 'loading') {
@@ -2401,9 +2430,34 @@
     }
     window.addEventListener('load', () => {
         boot();
-        setTimeout(initLeafletSafe, 350);
-        setTimeout(initLeafletSafe, 1000);
+        setTimeout(recoverMapAndStations, 400);
+        setTimeout(recoverMapAndStations, 1400);
+        setTimeout(applyStartRowState, 500);
     });
+})();
+</script>
+
+
+<script>
+(function ladestierV48StartInputClear() {
+    const startInput = document.getElementById('start-point-input');
+    if (!startInput) return;
+
+    function isGpsPlaceholderText(val) {
+        const v = (val || '').trim().toLowerCase();
+        return v === 'aktueller standort (gps)' || v === 'aktueller standort' || v.startsWith('standort (');
+    }
+
+    function clearIfGpsPlaceholder() {
+        if (isGpsPlaceholderText(startInput.value)) {
+            startInput.dataset.gpsCleared = '1';
+            startInput.value = '';
+        }
+    }
+
+    startInput.addEventListener('pointerdown', clearIfGpsPlaceholder, true);
+    startInput.addEventListener('focus', clearIfGpsPlaceholder, true);
+    startInput.addEventListener('click', clearIfGpsPlaceholder, true);
 })();
 </script>
 

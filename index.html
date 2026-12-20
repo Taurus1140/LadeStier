@@ -296,20 +296,20 @@
                 <div>
                     <h4 class="font-display font-bold text-[#0A0A0A] tracking-wider mb-2">DEINE LADEREIHENFOLGE</h4>
                     <ol class="space-y-2 text-xs font-medium">
-                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800">
-                            <span class="w-6 h-6 rounded-full bg-red-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                            <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white font-bold flex items-center justify-center shrink-0">1</span>
                             <div><strong>Wien Energie</strong> (direkt, kein Partner · Karte: Wien Energie)</div>
                         </li>
-                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
-                            <span class="w-6 h-6 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-900">
+                            <span class="w-6 h-6 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center shrink-0">2</span>
                             <div><strong>SMATRICS</strong> (Karte: EnBW) oder <strong>Electra</strong> (Karte: Elektra)</div>
                         </li>
-                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-                            <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                        <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-900">
+                            <span class="w-6 h-6 rounded-full bg-[#DC2626] text-white font-bold flex items-center justify-center shrink-0">3</span>
                             <div><strong>Roaming-Partner</strong> (Wien Energie Roaming: Salzburg AG, Energie AG, IKB, Mer, Shell, LINZ STROM, illwerke vkw, TIWAG, KELAG, EVN, ÖAMTC, IONITY …)</div>
                         </li>
                         <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-neutral-100 border border-neutral-300 text-neutral-700">
-                            <span class="w-6 h-6 rounded-full bg-neutral-600 text-white font-bold flex items-center justify-center shrink-0">4</span>
+                            <span class="w-6 h-6 rounded-full bg-neutral-500 text-white font-bold flex items-center justify-center shrink-0">4</span>
                             <div><strong>Sonstige Anbieter</strong> (nur wenn im Umkreis keine Prio 1–3 vorhanden)</div>
                         </li>
                     </ol>
@@ -446,11 +446,11 @@
         })();
 
         const PROVIDERS = {
-            wien_energie: { id: 'wien_energie', label: 'Wien Energie',    priority: 1, badgeClass: 'bg-red-600 text-white' },
-            smatrics:     { id: 'smatrics',     label: 'SMATRICS',        priority: 2, badgeClass: 'bg-sky-600 text-white' },
-            electra:      { id: 'electra',      label: 'Electra',         priority: 2, badgeClass: 'bg-indigo-600 text-white' },
-            roaming:      { id: 'roaming',      label: 'Roaming-Partner', priority: 3, badgeClass: 'bg-amber-500 text-white' },
-            other:        { id: 'other',        label: 'Sonstiger',       priority: 4, badgeClass: 'bg-neutral-600 text-white' }
+            wien_energie: { id: 'wien_energie', label: 'Wien Energie',    priority: 1, badgeClass: 'bg-[#16A34A] text-white' },
+            smatrics:     { id: 'smatrics',     label: 'SMATRICS',        priority: 2, badgeClass: 'bg-orange-500 text-white' },
+            electra:      { id: 'electra',      label: 'Electra',         priority: 2, badgeClass: 'bg-orange-500 text-white' },
+            roaming:      { id: 'roaming',      label: 'Roaming-Partner', priority: 3, badgeClass: 'bg-[#DC2626] text-white' },
+            other:        { id: 'other',        label: 'Sonstiger',       priority: 4, badgeClass: 'bg-neutral-500 text-white' }
         };
 
         const ROAMING_PARTNERS = [
@@ -1095,7 +1095,7 @@
                     className: 'custom-station-marker',
                     html: `<div class="relative flex items-center justify-center ${isRec ? 'w-11 h-11' : 'w-8 h-8'}">
                         ${isRec ? '<div class="recommended-marker-ring"></div>' : ''}
-                        <div style="background-color:${s.vis.hex};" class="w-full h-full rounded-full border-2 border-white shadow-md flex items-center justify-center text-white font-extrabold ${isRec ? 'text-sm' : 'text-[10px]'}">
+                        <div style="background-color:${s.priority === 1 ? '#16A34A' : s.priority === 2 ? '#F97316' : s.priority === 3 ? '#DC2626' : '#737373'};" class="w-full h-full rounded-full border-2 border-white shadow-md flex items-center justify-center text-white font-extrabold ${isRec ? 'text-sm' : 'text-[10px]'}">
                             ${isRec ? '★' : `P${s.priority}`}
                         </div></div>`,
                     iconSize: isRec ? [44, 44] : [32, 32],

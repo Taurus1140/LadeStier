@@ -31,6 +31,7 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -117,7 +118,143 @@
         body.dark-mode .border-\[\#0A0A0A\]:not(.logo-badge) { border-color: #FFD600 !important; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-track { background: #1F1F1F; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-thumb { background: #FFD600; }
+    
+        /* Dark-Mode Kontrast-Fixes für Karten, Badges, Buttons & Modals */
+        html.dark #stations-list article,
+        body.dark #stations-list article {
+            background-color: #171717 !important;
+            border-color: #3f3f46 !important;
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article h3,
+        body.dark #stations-list article h3 {
+            color: #ffffff !important;
+        }
+        html.dark #stations-list article p,
+        body.dark #stations-list article p {
+            color: #a3a3a3 !important;
+        }
+        html.dark #stations-list article button,
+        body.dark #stations-list article a,
+        body.dark #stations-list article a {
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article .bg-neutral-50,
+        html.dark #stations-list article .bg-white,
+        body.dark #stations-list article .bg-neutral-50,
+        body.dark #stations-list article .bg-white {
+            background-color: #262626 !important;
+            border-color: #525252 !important;
+            color: #f5f5f5 !important;
+        }
+        html.dark #stations-list article .bg-neutral-200,
+        body.dark #stations-list article .bg-neutral-200 {
+            background-color: #3f3f46 !important;
+            color: #fef08a !important;
+        }
+        html.dark #stations-list article .bg-\[\#F3F4F6\],
+        body.dark #stations-list article .bg-\[\#F3F4F6\] {
+            background-color: #27272a !important;
+            border-color: #525252 !important;
+            color: #e4e4e7 !important;
+        }
+        html.dark #data-freshness-badge,
+        body.dark #data-freshness-badge {
+            background-color: #27272a !important;
+            color: #e4e4e7 !important;
+            border: 1px solid #525252;
+        }
+        html.dark #btn-free-only,
+        html.dark #btn-refresh,
+        body.dark #btn-free-only,
+        body.dark #btn-refresh {
+            background-color: #18181b !important;
+            color: #f4f4f5 !important;
+            border-color: #525252 !important;
+        }
+        html.dark #btn-map-locate,
+        body.dark #btn-map-locate {
+            background-color: #18181b !important;
+            color: #FFD600 !important;
+            border-color: #FFD600 !important;
+        }
+        html.dark [id$="-modal"] .bg-white,
+        body.dark [id$="-modal"] .bg-white {
+            background-color: #141414 !important;
+            color: #f5f5f5 !important;
+            border-color: #3f3f46 !important;
+        }
+        html.dark [id$="-modal"] .text-neutral-700,
+        html.dark [id$="-modal"] .text-neutral-600,
+        html.dark [id$="-modal"] .text-neutral-500,
+        body.dark [id$="-modal"] .text-neutral-700,
+        body.dark [id$="-modal"] .text-neutral-600,
+        body.dark [id$="-modal"] .text-neutral-500 {
+            color: #d4d4d8 !important;
+        }
+        html.dark .leaflet-control-attribution,
+        body.dark .leaflet-control-attribution {
+            background: rgba(20, 20, 20, 0.85) !important;
+            color: #d4d4d8 !important;
+        }
+        html.dark .leaflet-control-attribution a,
+        body.dark .leaflet-control-attribution a {
+            color: #FFD600 !important;
+        }
+
+        html.dark #start-point-row,
+        body.dark #start-point-row,
+        html.dark #preset-editor-panel,
+        body.dark #preset-editor-panel {
+            background-color: #171717 !important;
+            border-color: #525252 !important;
+            color: #f5f5f5 !important;
+        }
+        html.dark #preset-shortcuts-row button:not(#btn-preset-edit),
+        body.dark #preset-shortcuts-row button:not(#btn-preset-edit) {
+            background-color: #262626 !important;
+            color: #f5f5f5 !important;
+            border-color: #737373 !important;
+        }
+        html.dark #preset-editor-panel input,
+        body.dark #preset-editor-panel input,
+        html.dark #start-point-input,
+        body.dark #start-point-input {
+            color: #f5f5f5 !important;
+        }
+
+    
+        #map, .leaflet-container {
+            min-height: 300px;
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+        }
+
     </style>
+
+<style id="ladestier-v58-css">
+html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
+html.dark #list-heading, html.dark h1, html.dark h2, html.dark h3, html.dark .font-display { color: #FFFFFF !important; }
+html.dark .bg-white:not(.logo-badge), html.dark .bg-neutral-50, html.dark .bg-neutral-100 { background-color: #141414 !important; color: #F5F5F5 !important; border-color: #333333 !important; }
+html.dark input, html.dark select, html.dark textarea { background-color: #1C1C1C !important; color: #FFFFFF !important; border-color: #444444 !important; }
+html.dark .logo-badge, html.dark .logo-badge * { background-color: #FFFFFF !important; filter: none !important; -webkit-filter: none !important; }
+html.dark .logo-badge svg circle { fill: none !important; stroke: #0A0A0A !important; }
+html.dark .logo-badge svg path[fill="#0A0A0A"] { fill: #0A0A0A !important; }
+html.dark .logo-badge svg path[fill="#FFD600"] { fill: #FFD600 !important; }
+html.dark .bg-\[\#FFD600\], html.dark .bg-\[\#FFD600\] *,
+html.dark .bg-\[\#FACC15\], html.dark .bg-\[\#FACC15\] *,
+html.dark .bg-\[\#F3F4F6\], html.dark .bg-\[\#F3F4F6\] *,
+html.dark .speed-toggle-btn, html.dark .speed-toggle-btn *,
+html.dark #btn-api-save, html.dark #btn-api-save *,
+html.dark #btn-api-reset, html.dark #btn-api-reset *,
+html.dark #btn-theme-auto, html.dark #btn-theme-auto * { color: #0A0A0A !important; }
+html.dark .speed-toggle-btn:not(.active) { background-color: #F3F4F6 !important; border-color: #0A0A0A !important; }
+html.dark .speed-toggle-btn.active { background-color: #FFD600 !important; border-color: #0A0A0A !important; }
+html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip { background: #141414 !important; color: #F5F5F5 !important; border: 1px solid #FFD600; }
+html.dark .leaflet-tile-pane { filter: brightness(0.84) contrast(1.06); }
+</style>
+
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
 
@@ -126,7 +263,7 @@
     <header class="bg-[#0A0A0A] text-white sticky top-0 z-40 shadow-xl border-b-2 border-[#FFD600]">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="logo-badge w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                <div class="logo-badge w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden" style="background:#FFFFFF !important;border-color:#0A0A0A !important;">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9" aria-label="LadeStier Logo">
                         <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                         <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -162,21 +299,17 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:py-5 flex flex-col gap-4">
         <section aria-label="Standort und Route" class="bg-white border-2 border-[#0A0A0A] rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2.5">
-            <form id="start-form" class="relative flex items-center gap-2">
-                <div class="relative flex-1">
-                    <i data-lucide="map-pin" class="w-4 h-4 text-[#0A0A0A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input id="start-input" type="text" placeholder="Start (Standort) – Adresse in Österreich..." autocomplete="off"
-                           class="w-full pl-9 pr-12 py-2.5 bg-[#F3F4F6] border-2 border-neutral-200 focus:border-[#0A0A0A] rounded-xl text-sm font-medium text-[#0A0A0A] placeholder-neutral-500 focus:outline-none focus:bg-white transition">
-                    <button type="button" id="btn-gps" title="Zurück zu meinem GPS-Standort" aria-label="GPS-Standort"
-                            class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-white hover:bg-[#FFD600] border border-neutral-300 text-[#0A0A0A] transition">
-                        <i data-lucide="crosshair" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0A0A0A] hover:bg-neutral-800 text-[#FFD600] font-display text-xs sm:text-sm font-bold tracking-wider transition shrink-0">
-                    OK
-                </button>
-            </form>
+            
 
+            
+            <!-- Aufklappbarer Startpunkt (erscheint OBERHALB von Ziel, wenn Route aktiviert wird) -->
+            <div id="start-point-row" class="hidden mb-2 flex items-center gap-2 bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-neutral-600 shrink-0"></i>
+                <span class="text-[11px] font-bold text-neutral-600 shrink-0">Start:</span>
+                <input id="start-point-input" type="text" placeholder="Aktueller Standort (GPS)"
+                       class="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0A0A0A] placeholder-neutral-500 focus:outline-none">
+                <button type="button" id="btn-start-gps" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-neutral-300 text-[#0A0A0A] hover:border-[#0A0A0A]">GPS</button>
+            </div>
             <form id="dest-form" class="relative flex items-center gap-2">
                 <div class="relative flex-1">
                     <i data-lucide="flag" class="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -191,7 +324,56 @@
                     ROUTE
                 </button>
             </form>
-        </section>
+<!-- Eigene Zeile unterhalb Route/Ziel: Zuhause & Arbeit + Bearbeiten (localStorage) -->
+            <div id="preset-shortcuts-row" class="mt-2 flex items-center gap-2">
+                <button type="button" id="btn-preset-home"
+                        class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-display font-bold tracking-wider border-2 border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#FFD600]/30 transition">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>Zuhause</span>
+                </button>
+                <button type="button" id="btn-preset-work"
+                        class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-display font-bold tracking-wider border-2 border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#FFD600]/30 transition">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                    <span>Arbeit</span>
+                </button>
+                <button type="button" id="btn-preset-edit" title="Zuhause & Arbeit bearbeiten" aria-label="Zuhause & Arbeit bearbeiten"
+                        class="p-1.5 rounded-xl border-2 border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] hover:brightness-95 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <!-- Bearbeiten-Panel für Zuhause & Arbeit (Adresse + optional Geocoding oder Standort übernehmen) -->
+            <div id="preset-editor-panel" class="hidden mt-2 p-3 rounded-xl border-2 border-[#0A0A0A] bg-neutral-50 space-y-2.5">
+                <div class="text-[11px] font-display font-bold tracking-wider uppercase text-[#0A0A0A]">Zuhause &amp; Arbeit (Adresse eingeben)</div>
+                <div class="space-y-2">
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-bold text-neutral-600">Zuhause (Adresse)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="preset-home-address" type="text" placeholder="Adresse eingeben (z. B. Mariahilfer Straße 1, Wien)"
+                                   class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                            <button type="button" id="btn-use-gps-home"
+                                    class="shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">
+                                Standort übernehmen
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-bold text-neutral-600">Arbeit (Adresse)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="preset-work-address" type="text" placeholder="Adresse eingeben (z. B. Stephansplatz 1, Wien)"
+                                   class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                            <button type="button" id="btn-use-gps-work"
+                                    class="shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">
+                                Standort übernehmen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1">
+                    <button type="button" id="btn-preset-cancel" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-neutral-700">Abbrechen</button>
+                    <button type="button" id="btn-preset-save" class="text-[10px] font-bold px-3 py-1 rounded-lg border border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A]">Speichern</button>
+                </div>
+            </div>
+</section>
 
         <section aria-label="Ladegeschwindigkeit wählen" class="bg-white border-2 border-[#0A0A0A] rounded-2xl p-2 shadow-sm">
             <div class="grid grid-cols-3 gap-2">
@@ -215,6 +397,7 @@
                 </button>
             </div>
         </section>
+                <section id="top-recommendation-container" class="mb-1"></section>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7 order-1 lg:order-2 lg:sticky lg:top-[84px] z-20">
@@ -236,18 +419,31 @@
                                 <i data-lucide="loader-2" class="w-5 h-5 text-[#0A0A0A] animate-spin"></i>
                                 <span>LADE STATIONEN...</span>
                             </div>
+                    <button id="btn-map-locate" type="button" title="Standort ermitteln" aria-label="Standort ermitteln"
+                            class="absolute bottom-4 right-3 z-[450] w-10 h-10 rounded-xl bg-white text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-lg hover:bg-[#FFD600] transition flex items-center justify-center">
+                        <i data-lucide="locate-fixed" class="w-5 h-5"></i>
+                    </button>
+
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-3">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="font-display text-sm font-bold text-[#0A0A0A] tracking-wider flex items-center gap-1.5">
-                        <span id="list-heading">STATIONEN IN DER NÄHE</span>
-                    </h2>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 px-1">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display text-sm font-bold text-[#0A0A0A] tracking-wider flex items-center gap-1.5">
+                            <span id="list-heading">STATIONEN IN DER NÄHE</span>
+                        </h2>
+                        <span id="data-freshness-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-700">Stand: –</span>
+                    </div>
                     <div class="flex items-center gap-1.5">
-                        <button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
+                        <button id="btn-free-only" type="button" title="Nur Stationen mit mindestens 1 freien Stecker anzeigen"
+                                class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                            FREI
+                        </button>
+<button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
                                 class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                         </button>
@@ -273,7 +469,7 @@
             </div>
         </div>
 
-        <section id="top-recommendation-container"></section>
+        
     </main>
 
     <!-- MODAL: INFO & PRIORITÄTEN -->
@@ -359,6 +555,10 @@
                     <input id="api-ocm-key" type="text" placeholder="optional"
                            class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD600]">
                 </div>
+                <label class="flex items-center gap-2 text-xs font-medium text-neutral-700 cursor-pointer select-none">
+                    <input id="api-show-raw-operator" type="checkbox" class="rounded border-neutral-300 text-[#0A0A0A] focus:ring-[#FFD600]">
+                    <span>Roaming-Transparenz: Roh-Betreiber (operator) in Liste &amp; Info anzeigen</span>
+                </label>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-200">
                     <button id="btn-theme-auto" type="button" class="px-3 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0A0A0A] font-display font-semibold tracking-wider transition">
                         AUTO-THEME
@@ -529,6 +729,11 @@
             radiusKm: 10,
             speedFilter: 'all',
             onlyFavorites: false,
+            onlyFree: false,
+            poiFilter: 'all', // 'all' | 'wc' | 'food'
+            showRawOperator: localStorage.getItem('ladestier_show_raw_op_v1') === '1',
+            lastUpdatedTs: null,
+            lastSourceLabel: 'Demo',
             favCollapsed: localStorage.getItem('ladestier_fav_collapsed_v1') === '1',
             stations: [],
             favorites: loadJson(KEY_FAVS, []),
@@ -679,6 +884,7 @@
                         address: s.address || 'Österreich',
                         lat: sLat,
                         lng: sLng,
+                        rawOperator: op || '–',
                         provider: classifyProvider(op, '', name, opId),
                         powerKw,
                         type: powerKw >= 100 ? 'HPC' : (powerKw >= 50 ? 'DC' : 'AC'),
@@ -711,6 +917,7 @@
                     address: [info.AddressLine1, info.Postcode, info.Town].filter(Boolean).join(', ') || 'Österreich',
                     lat: info.Latitude,
                     lng: info.Longitude,
+                    rawOperator: op || '–',
                     provider: classifyProvider(op, '', info.Title || ''),
                     powerKw: Math.round(maxKw),
                     type: maxKw >= 100 ? 'HPC' : (maxKw >= 50 ? 'DC' : 'AC'),
@@ -738,7 +945,7 @@
                 const cached = readStationCache(cacheKey);
                 if (cached) {
                     state.stations = cached;
-                    updateInfoModalStatus('econtrol', cached.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'Cache'; updateInfoModalStatus('econtrol', cached.length);
                     loader.classList.add('hidden');
                     renderAll();
                     return;
@@ -750,14 +957,14 @@
                 if (ecStations.length) {
                     state.stations = ecStations;
                     writeStationCache(cacheKey, ecStations);
-                    updateInfoModalStatus('econtrol', ecStations.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'E-Control'; updateInfoModalStatus('econtrol', ecStations.length);
                     return;
                 }
 
                 const ocmStations = await fetchOpenChargeMapFree(searchLat, searchLng, searchRadiusKm, state.apiConfig.ocmKey);
                 if (ocmStations.length) {
                     state.stations = ocmStations;
-                    updateInfoModalStatus('live', ocmStations.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'OCM'; updateInfoModalStatus('live', ocmStations.length);
                     return;
                 }
 
@@ -765,7 +972,7 @@
                     .map(s => ({ ...s, distTmp: calculateDistanceKm(searchLat, searchLng, s.lat, s.lng) }))
                     .sort((a, b) => a.distTmp - b.distTmp)
                     .map(({ distTmp, ...rest }) => rest);
-                updateInfoModalStatus('demo', state.stations.length);
+                state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'Demo'; updateInfoModalStatus('demo', state.stations.length);
             } finally {
                 loader.classList.add('hidden');
                 renderAll();
@@ -835,6 +1042,153 @@
             if (state.destMarker) { state.map.removeLayer(state.destMarker); state.destMarker = null; }
             state.map.flyTo([state.userLat, state.userLng], 13, { duration: 0.6 });
             fetchChargingStations(true);
+        }
+
+        function getFeeWarningBadge(_provider) {
+            // Nur anzeigen, wenn verifizierte Tarif-/Blockiergebühr-Daten (z. B. Blockiergebühr nach X Min.) vorliegen.
+            return '';
+        }
+
+        function getRecommendedCardLabel(provider) {
+            if (provider === 'wien_energie') return 'Karte: Wien Energie';
+            if (provider === 'smatrics') return 'Karte: EnBW';
+            if (provider === 'electra') return 'Karte: Elektra';
+            if (provider === 'roaming') return 'Karte: Wien Energie (Roaming)';
+            return 'Karte: Ad-hoc / Sonstige';
+        }
+
+        function formatFreshnessText() {
+            if (!state.lastUpdatedTs) return 'Stand: –';
+            const mins = Math.max(0, Math.floor((Date.now() - state.lastUpdatedTs) / 60000));
+            const ageText = mins === 0 ? 'gerade eben' : `vor ${mins} Min.`;
+            return `${state.lastSourceLabel} · ${ageText}`;
+        }
+
+        const poiCache = new Map();
+        const POI_TTL_MS = 45 * 60 * 1000;
+        const POI_RADIUS_M = 200;
+
+        function haversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = d => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function getPoiCacheKey(lat, lon) {
+            return `hpc200_${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
+        }
+
+        function renderFastPoiInlineHtml(s) {
+            const key = getPoiCacheKey(s.lat, s.lng);
+            const entry = poiCache.get(key);
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Fast Food Raststation Tankstelle ' + s.lat + ',' + s.lng)}`;
+            const mapsLink = `<a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[10px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
+            if (!entry) {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">🍔 · 🛣️ · ⛽ ${mapsLink}</span>`;
+            }
+            if (entry.status === 'error') {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">OSM offen ${mapsLink}</span>`;
+            }
+            if (!entry.items || entry.items.length === 0) {
+                return `<span class="inline-flex items-center gap-1 text-[10px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-2 py-0.5 rounded">Kein OSM-Treffer ${mapsLink}</span>`;
+            }
+            const iconMap = { fast_food: '🍔', rest_area: '🛣️', fuel: '⛽' };
+            const badges = entry.items.slice(0, 3).map(it => {
+                const ic = iconMap[it.category] || '📍';
+                const dist = Number.isFinite(Number(it.distanceM)) ? `${Number(it.distanceM)} m` : '';
+                const namePart = it.name ? ` ${escapeHtml(it.name)}` : '';
+                const distPart = dist ? ` (${dist})` : '';
+                return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-neutral-100 border border-neutral-200 text-[#0A0A0A] font-medium">${ic}${namePart}${distPart}</span>`;
+            }).join('');
+            return `<span class="inline-flex flex-wrap items-center gap-1 text-[10px]">${badges}${mapsLink}</span>`;
+        }
+
+        function renderPoiSummaryHtml(entry, lat, lon) {
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Fast Food Raststation Tankstelle ' + lat + ',' + lon)}`;
+            const mapsLink = `<a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[11px] font-semibold underline text-[#0A0A0A] ml-1">Maps</a>`;
+            if (!entry || entry.status === 'error') {
+                return `<span class="text-[11px] text-neutral-500">200 m: ungeprüft</span> ${mapsLink}`;
+            }
+            if (!entry.items || entry.items.length === 0) {
+                return `<span class="text-[11px] text-neutral-500">200 m (OSM): kein Eintrag</span> ${mapsLink}`;
+            }
+            const catLabel = { fast_food: 'Fast Food', rest_area: 'Raststation', fuel: 'Tankstelle' };
+            const topItems = entry.items.slice(0, 2).map(it => {
+                const label = catLabel[it.category] || it.category;
+                return it.name ? `${label} · ${it.name} (${it.distanceM} m)` : `${label} (${it.distanceM} m)`;
+            });
+            return `<span class="text-[11px] text-neutral-700">${escapeHtml(topItems.join(' · '))}</span> ${mapsLink}`;
+        }
+
+        async function queryNearbyPoiData(lat, lon) {
+            const key = getPoiCacheKey(lat, lon);
+            const cached = poiCache.get(key);
+            if (cached && (Date.now() - cached.ts) < POI_TTL_MS) return cached;
+
+            const q = `[out:json][timeout:8];(node(around:${POI_RADIUS_M},${lat},${lon})[amenity~"fast_food|fuel"];way(around:${POI_RADIUS_M},${lat},${lon})[amenity~"fast_food|fuel"];node(around:${POI_RADIUS_M},${lat},${lon})[highway~"rest_area|services"];way(around:${POI_RADIUS_M},${lat},${lon})[highway~"rest_area|services"];);out center 24;`;
+            try {
+                const res = await fetch('https://overpass-api.de/api/interpreter', {
+                    method: 'POST',
+                    body: q
+                });
+                if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+                const data = await res.json();
+                const elements = Array.isArray(data.elements) ? data.elements : [];
+                const items = [];
+                const counts = { fast_food: 0, rest_area: 0, fuel: 0 };
+
+                for (const el of elements) {
+                    const tags = el.tags || {};
+                    const elLat = typeof el.lat === 'number' ? el.lat : (el.center && el.center.lat);
+                    const elLon = typeof el.lon === 'number' ? el.lon : (el.center && el.center.lon);
+                    if (typeof elLat !== 'number' || typeof elLon !== 'number') continue;
+                    const distM = haversineMeters(Number(lat), Number(lon), elLat, elLon);
+                    if (distM > POI_RADIUS_M) continue;
+
+                    let category = null;
+                    if (tags.amenity === 'fast_food') category = 'fast_food';
+                    else if (tags.highway === 'rest_area' || tags.highway === 'services') category = 'rest_area';
+                    else if (tags.amenity === 'fuel') category = 'fuel';
+                    if (!category) continue;
+
+                    counts[category]++;
+                    items.push({
+                        category,
+                        name: tags.name || null,
+                        distanceM: distM
+                    });
+                }
+
+                items.sort((a, b) => a.distanceM - b.distanceM);
+                const entry = {
+                    status: items.length ? 'ok' : 'empty',
+                    items,
+                    counts,
+                    ts: Date.now()
+                };
+                poiCache.set(key, entry);
+                return entry;
+            } catch {
+                const errEntry = {
+                    status: 'error',
+                    items: [],
+                    counts: { fast_food: 0, rest_area: 0, fuel: 0 },
+                    ts: Date.now()
+                };
+                poiCache.set(key, errEntry);
+                return errEntry;
+            }
+        }
+
+        async function fetchNearbyPoi(stationId, lat, lon, el) {
+            if (!el) return;
+            el.innerHTML = '<span class="text-[11px] text-neutral-500">Prüfe 200 m Luftlinie…</span>';
+            const entry = await queryNearbyPoiData(lat, lon);
+            el.innerHTML = renderPoiSummaryHtml(entry, lat, lon);
         }
 
         function getStatusVisual(s) {
@@ -1015,6 +1369,7 @@
                                 </span>
                                 <span class="px-2.5 py-1 rounded ${top.vis.blocked ? 'bg-[#DC2626]' : 'bg-[#16A34A]'} text-white text-xs font-bold">${escapeHtml(top.vis.label)}</span>
                                 <span class="px-2.5 py-1 rounded bg-[#1F1F1F] border border-neutral-700 text-neutral-200 text-xs font-semibold">${escapeHtml(p.label)}</span>
+                                <span class="px-2.5 py-1 rounded bg-[#FFD600]/15 border border-[#FFD600]/50 text-[#FFD600] text-xs font-semibold">${escapeHtml(getRecommendedCardLabel(top.provider))}</span>
                             </div>
                             <div>
                                 <h2 class="font-display text-xl sm:text-3xl font-bold tracking-wide leading-snug text-white">${escapeHtml(top.name)}</h2>
@@ -1041,8 +1396,31 @@
         }
 
         function renderAll() {
-            const processed = processStations();
-            const filtered = state.onlyFavorites ? processed.filter(s => s.isFav) : processed;
+            const freshBadge = document.getElementById('data-freshness-badge');
+            if (freshBadge) freshBadge.textContent = formatFreshnessText();
+
+            let processed = processStations();
+            const isFastView = state.speedFilter === 'fast';
+            const baseFiltered = processed.filter(s => {
+                if (state.onlyFavorites && !s.isFav) return false;
+                if (state.onlyFree && !(Number(s.free) > 0)) return false;
+                return true;
+            });
+            const fastForPrefetch = baseFiltered
+                .filter(s => s.powerKw >= 100)
+                .slice(0, 6)
+                .filter(s => {
+                    const c = poiCache.get(getPoiCacheKey(s.lat, s.lng));
+                    return !c || (Date.now() - c.ts) >= POI_TTL_MS;
+                });
+            if (isFastView && fastForPrefetch.length && !window.__poiPrefetchRunning) {
+                window.__poiPrefetchRunning = true;
+                Promise.allSettled(fastForPrefetch.map(s => queryNearbyPoiData(s.lat, s.lng))).finally(() => {
+                    window.__poiPrefetchRunning = false;
+                    renderAll();
+                });
+            }
+            const filtered = baseFiltered;
 
             renderFavoritesStrip();
             renderTopRecommendation(processed);
@@ -1058,12 +1436,14 @@
                     const isRec = s.id === state.recommendedId;
                     const p = s.providerInfo;
                     const distText = s.detourKm !== null ? `+${s.detourKm.toFixed(1)} km Umweg` : `${s.distance.toFixed(1)} km`;
+                    const cardHint = getRecommendedCardLabel(s.provider);
                     return `
-                        <article onclick="focusStation('${escapeHtml(s.id)}')" class="bg-white rounded-xl p-4 border-2 transition cursor-pointer ${isRec ? 'border-[#0A0A0A] ring-2 ring-[#FFD600] shadow-md' : 'border-neutral-200 hover:border-[#0A0A0A] shadow-sm'}">
+                        <article onclick="focusStation('${escapeHtml(s.id)}')" class="bg-white rounded-xl p-4 border transition cursor-pointer ${isRec ? 'border-neutral-400 shadow-sm' : 'border-neutral-200 hover:border-[#0A0A0A] shadow-sm'}">
                             <div class="flex items-start justify-between gap-2 mb-1.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    ${isRec ? `<span class="px-2 py-0.5 rounded bg-[#FFD600] text-[#0A0A0A] font-display text-[10px] font-bold tracking-wider">★ EMPFEHLUNG</span>` : ''}
+                                    ${isRec ? `<span class="px-2 py-0.5 rounded bg-neutral-200 text-[#0A0A0A] font-display text-[10px] font-bold tracking-wider">★ EMPFEHLUNG</span>` : ''}
                                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.badgeClass}">${escapeHtml(p.label)}</span>
+                                    <span class="text-[10px] font-semibold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${escapeHtml(cardHint)}</span>
                                     <span class="text-[10px] font-bold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${s.powerKw} kW ${escapeHtml(s.type)}</span>
                                 </div>
                                 <button onclick="toggleFavorite('${escapeHtml(s.id)}', event)" class="p-1 rounded-lg hover:bg-neutral-100 transition shrink-0">
@@ -1072,6 +1452,11 @@
                             </div>
                             <h3 class="font-display font-bold text-[#0A0A0A] text-base sm:text-lg tracking-wide leading-snug">${escapeHtml(s.name)}</h3>
                             <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(s.address)}</p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                ${getFeeWarningBadge(s.provider)}
+                                ${s.powerKw >= 100 ? renderFastPoiInlineHtml(s) : ''}
+                            </div>
+                            ${state.showRawOperator ? `<p class="text-[10px] font-mono text-neutral-400 mt-0.5">operator: ${escapeHtml(s.rawOperator || '–')}</p>` : ''}
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border font-semibold ${s.vis.badgeClass}">
                                     <span class="w-2 h-2 rounded-full ${s.vis.dot}"></span> ${escapeHtml(s.vis.label)}
@@ -1195,6 +1580,27 @@
                 else if (mq.addListener) mq.addListener(onSystemThemeChange);
             }
 
+            const rawOpCheckbox = document.getElementById('api-show-raw-operator');
+            if (rawOpCheckbox) {
+                rawOpCheckbox.checked = Boolean(state.showRawOperator);
+                rawOpCheckbox.addEventListener('change', () => {
+                    state.showRawOperator = rawOpCheckbox.checked;
+                    try { localStorage.setItem('ladestier_show_raw_op_v1', state.showRawOperator ? '1' : '0'); } catch {}
+                    renderAll();
+                });
+            }
+});
+            }
+
+            document.getElementById('btn-free-only').addEventListener('click', (e) => {
+                state.onlyFree = !state.onlyFree;
+                e.currentTarget.className = state.onlyFree
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-[#0A0A0A] bg-[#16A34A] text-white transition flex items-center gap-1'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1';
+                renderAll();
+                showToast(state.onlyFree ? 'Nur Stationen mit freien Steckern' : 'Alle Belegungsstufen sichtbar', 'info');
+            });
+
             document.getElementById('btn-refresh').addEventListener('click', () => {
                 fetchChargingStations(true);
                 showToast('Stationen werden aktualisiert...', 'info');
@@ -1299,5 +1705,540 @@
             requestGeolocation(false);
         });
     </script>
+
+<script>
+        // Zuhause & Arbeit Presets (localStorage, Adress-basiert) + Navi-Start oberhalb Ziel + GPS/Karte-Fix
+        (function initPresetsAndStartRow() {
+            const KEY = 'ladestier_presets_v2';
+            const destInput = document.getElementById('dest-input');
+            const destForm = document.getElementById('dest-form');
+            const clearRouteBtn = document.getElementById('btn-clear-route');
+            const startRow = document.getElementById('start-point-row');
+            const startInput = document.getElementById('start-point-input');
+            const btnStartGps = document.getElementById('btn-start-gps');
+            const btnHome = document.getElementById('btn-preset-home');
+            const btnWork = document.getElementById('btn-preset-work');
+            const btnEdit = document.getElementById('btn-preset-edit');
+            const editorPanel = document.getElementById('preset-editor-panel');
+            const homeAddr = document.getElementById('preset-home-address');
+            const workAddr = document.getElementById('preset-work-address');
+            const btnUseGpsHome = document.getElementById('btn-use-gps-home');
+            const btnUseGpsWork = document.getElementById('btn-use-gps-work');
+            const btnCancel = document.getElementById('btn-preset-cancel');
+            const btnSave = document.getElementById('btn-preset-save');
+
+            let routeModeActive = false;
+
+            function loadPresets() {
+                try {
+                    const raw = localStorage.getItem(KEY);
+                    if (!raw) return { home: null, work: null, active: null };
+                    const p = JSON.parse(raw);
+                    return {
+                        home: p && p.home ? p.home : null,
+                        work: p && p.work ? p.work : null,
+                        active: p && p.active ? p.active : null
+                    };
+                } catch {
+                    return { home: null, work: null, active: null };
+                }
+            }
+
+            function savePresets(data) {
+                try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+            }
+
+            function refreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    try { window.lucide.createIcons(); } catch {}
+                }
+            }
+
+            function fixMapLayout() {
+                try {
+                    if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+                        setTimeout(() => map.invalidateSize(), 60);
+                        setTimeout(() => map.invalidateSize(), 260);
+                    }
+                } catch {}
+            }
+
+            function syncStartRowVisibility() {
+                if (!startRow || !destInput) return;
+                const hasDest = destInput.value.trim().length > 0;
+                if (!hasDest) routeModeActive = false;
+                const show = routeModeActive && hasDest;
+                startRow.classList.toggle('hidden', !show);
+                if (show && startInput && !startInput.value.trim()) {
+                    startInput.value = 'Aktueller Standort (GPS)';
+                }
+                fixMapLayout();
+                refreshIcons();
+            }
+
+            function refreshButtons() {
+                const p = loadPresets();
+                if (btnHome) {
+                    const active = p.active === 'home';
+                    btnHome.classList.toggle('bg-[#FFD600]', active);
+                    const span = btnHome.querySelector('span');
+                    if (span) span.textContent = (p.home && p.home.address) ? 'Zuhause' : 'Zuhause';
+                    btnHome.title = (p.home && p.home.address) ? p.home.address : 'Adresse für Zuhause eingeben';
+                }
+                if (btnWork) {
+                    const active = p.active === 'work';
+                    btnWork.classList.toggle('bg-[#FFD600]', active);
+                    const span = btnWork.querySelector('span');
+                    if (span) span.textContent = (p.work && p.work.address) ? 'Arbeit' : 'Arbeit';
+                    btnWork.title = (p.work && p.work.address) ? p.work.address : 'Adresse für Arbeit eingeben';
+                }
+            }
+
+            async function geocodeAddress(address) {
+                const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address);
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error('Geocoding failed');
+                const arr = await res.json();
+                if (!Array.isArray(arr) || !arr.length) return null;
+                const lat = Number(arr[0].lat);
+                const lng = Number(arr[0].lon);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+                return { lat, lng };
+            }
+
+            function triggerRealGps(onSuccessLabel) {
+                if (!navigator.geolocation) {
+                    if (typeof showToast === 'function') showToast('Standort wird vom Browser nicht unterstützt', 'error');
+                    return;
+                }
+                if (typeof locateUser === 'function') {
+                    try { locateUser(); } catch {}
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (typeof state !== 'undefined' && state) {
+                            state.userLat = lat;
+                            state.userLng = lng;
+                        }
+                        if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
+                            map.setView([lat, lng], 14);
+                        }
+                        fixMapLayout();
+                        if (typeof renderAll === 'function') renderAll();
+                        if (onSuccessLabel && typeof showToast === 'function') showToast(onSuccessLabel, 'info');
+                    },
+                    () => {
+                        if (typeof showToast === 'function') showToast('Standortfreigabe prüfen (GPS nicht verfügbar)', 'error');
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+                );
+            }
+
+            function openEditorFor(focusKind) {
+                const p = loadPresets();
+                if (homeAddr) homeAddr.value = (p.home && p.home.address) || '';
+                if (workAddr) workAddr.value = (p.work && p.work.address) || '';
+                if (editorPanel) {
+                    editorPanel.classList.remove('hidden');
+                    if (focusKind === 'home' && homeAddr) homeAddr.focus();
+                    if (focusKind === 'work' && workAddr) workAddr.focus();
+                }
+                fixMapLayout();
+                refreshIcons();
+            }
+
+            async function applyPreset(kind) {
+                const p = loadPresets();
+                const preset = p[kind];
+                if (!preset || !preset.address) {
+                    openEditorFor(kind);
+                    if (typeof showToast === 'function') {
+                        showToast('Bitte Adresse eingeben oder Standort übernehmen.', 'info');
+                    }
+                    return;
+                }
+                p.active = kind;
+                savePresets(p);
+                refreshButtons();
+
+                let coords = (Number.isFinite(preset.lat) && Number.isFinite(preset.lng))
+                    ? { lat: preset.lat, lng: preset.lng }
+                    : null;
+                if (!coords) {
+                    coords = await geocodeAddress(preset.address);
+                    if (coords) {
+                        preset.lat = coords.lat;
+                        preset.lng = coords.lng;
+                        p[kind] = preset;
+                        savePresets(p);
+                    }
+                }
+                const hasDest = destInput && destInput.value.trim().length > 0;
+                if (hasDest && startInput) {
+                    routeModeActive = true;
+                    startInput.value = preset.address;
+                    syncStartRowVisibility();
+                }
+                if (coords) {
+                    if (typeof state !== 'undefined' && state) {
+                        state.userLat = coords.lat;
+                        state.userLng = coords.lng;
+                    }
+                    if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
+                        map.setView([coords.lat, coords.lng], 13);
+                    }
+                    fixMapLayout();
+                    if (typeof renderAll === 'function') renderAll();
+                }
+                if (typeof showToast === 'function') {
+                    showToast((kind === 'home' ? 'Zuhause: ' : 'Arbeit: ') + preset.address, 'info');
+                }
+            }
+
+            function activateRouteStartRow() {
+                if (!destInput || !startRow) return;
+                if (destInput.value.trim().length > 0) {
+                    routeModeActive = true;
+                    try { sessionStorage.setItem('ladestier_route_active', '1'); } catch {}
+                    syncStartRowVisibility();
+                }
+            }
+            try {
+                if (sessionStorage.getItem('ladestier_route_active') === '1' && destInput && destInput.value.trim().length > 0) {
+                    routeModeActive = true;
+                }
+            } catch {}
+            if (destForm) {
+                destForm.addEventListener('submit', (e) => {
+                    activateRouteStartRow();
+                });
+            }
+            if (destInput) {
+                destInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && destInput.value.trim().length > 0) {
+                        activateRouteStartRow();
+                    }
+                });
+                destInput.addEventListener('change', () => {
+                    if (destInput.value.trim().length > 0) activateRouteStartRow();
+                });
+                destInput.addEventListener('input', () => {
+                    if (!destInput.value.trim()) {
+                        routeModeActive = false;
+                        try { sessionStorage.removeItem('ladestier_route_active'); } catch {}
+                        syncStartRowVisibility();
+                    }
+                });
+            }
+            if (clearRouteBtn) {
+                clearRouteBtn.addEventListener('click', () => {
+                    routeModeActive = false;
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    syncStartRowVisibility();
+                });
+            }
+            if (btnStartGps) {
+                btnStartGps.addEventListener('click', () => {
+                    const p = loadPresets();
+                    p.active = null;
+                    savePresets(p);
+                    refreshButtons();
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    triggerRealGps('Start: Aktueller Standort (GPS)');
+                });
+            }
+            document.addEventListener('click', (ev) => {
+                const target = ev.target && ev.target.closest ? ev.target.closest('[id*="locate"],[data-action*="locate"],#btn-locate') : null;
+                if (target) {
+                    const p = loadPresets();
+                    if (p.active) {
+                        p.active = null;
+                        savePresets(p);
+                        refreshButtons();
+                    }
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    fixMapLayout();
+                }
+            }, true);
+
+            if (btnHome) btnHome.addEventListener('click', () => applyPreset('home'));
+            if (btnWork) btnWork.addEventListener('click', () => applyPreset('work'));
+            if (btnEdit) {
+                btnEdit.addEventListener('click', () => {
+                    if (editorPanel && !editorPanel.classList.contains('hidden')) {
+                        editorPanel.classList.add('hidden');
+                        fixMapLayout();
+                    } else {
+                        openEditorFor('home');
+                    }
+                });
+            }
+            if (btnUseGpsHome) {
+                btnUseGpsHome.addEventListener('click', () => {
+                    if (!navigator.geolocation) return;
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (homeAddr) homeAddr.value = `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                        const p = loadPresets();
+                        p.home = { address: homeAddr ? homeAddr.value : '', lat, lng };
+                        savePresets(p);
+                        if (typeof showToast === 'function') showToast('Standort für Zuhause übernommen', 'info');
+                    }, () => {
+                        if (typeof showToast === 'function') showToast('Standort nicht verfügbar', 'error');
+                    });
+                });
+            }
+            if (btnUseGpsWork) {
+                btnUseGpsWork.addEventListener('click', () => {
+                    if (!navigator.geolocation) return;
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (workAddr) workAddr.value = `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                        const p = loadPresets();
+                        p.work = { address: workAddr ? workAddr.value : '', lat, lng };
+                        savePresets(p);
+                        if (typeof showToast === 'function') showToast('Standort für Arbeit übernommen', 'info');
+                    }, () => {
+                        if (typeof showToast === 'function') showToast('Standort nicht verfügbar', 'error');
+                    });
+                });
+            }
+            if (btnCancel && editorPanel) {
+                btnCancel.addEventListener('click', () => {
+                    editorPanel.classList.add('hidden');
+                    fixMapLayout();
+                });
+            }
+            if (btnSave) {
+                btnSave.addEventListener('click', async () => {
+                    const p = loadPresets();
+                    const hText = homeAddr ? homeAddr.value.trim() : '';
+                    const wText = workAddr ? workAddr.value.trim() : '';
+                    if (hText) {
+                        const coords = await geocodeAddress(hText);
+                        p.home = { address: hText, lat: coords ? coords.lat : (p.home && p.home.lat), lng: coords ? coords.lng : (p.home && p.home.lng) };
+                    }
+                    if (wText) {
+                        const coords = await geocodeAddress(wText);
+                        p.work = { address: wText, lat: coords ? coords.lat : (p.work && p.work.lat), lng: coords ? coords.lng : (p.work && p.work.lng) };
+                    }
+                    savePresets(p);
+                    refreshButtons();
+                    if (editorPanel) editorPanel.classList.add('hidden');
+                    fixMapLayout();
+                    if (typeof showToast === 'function') showToast('Adressen lokal gespeichert', 'info');
+                });
+            }
+
+            window.addEventListener('load', () => {
+                refreshIcons();
+                fixMapLayout();
+            });
+            syncStartRowVisibility();
+            refreshButtons();
+            refreshIcons();
+        })();
+</script>
+
+
+
+
+
+
+
+
+<script>
+(function ladestierV58Core() {
+    const WORK_ADDR = 'Linzerstrasse 175, 1140 Wien';
+    const PRESETS_KEY = 'ladestier_presets_v2';
+    const DEFAULT_WORKER_URL = 'https://lladestier-api.fuehrer.workers.dev';
+    const MODAL_IDS = ['info-modal', 'api-modal', 'install-modal'];
+
+    try {
+        const raw = localStorage.getItem(PRESETS_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        if (p && typeof p === 'object' && (!p.work || !String(p.work.address || '').trim())) {
+            p.work = Object.assign({ lat: null, lng: null }, p.work || {}, { address: WORK_ADDR });
+            localStorage.setItem(PRESETS_KEY, JSON.stringify(p));
+        }
+        const workInput = document.getElementById('preset-work-address');
+        if (workInput && !workInput.value.trim()) workInput.value = WORK_ADDR;
+    } catch {}
+
+    window.openModal = function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
+    };
+    window.closeModal = function(id) {
+        (id ? [id] : MODAL_IDS).forEach((mid) => {
+            const el = document.getElementById(mid);
+            if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
+        });
+    };
+
+    const startInput = document.getElementById('start-point-input');
+    if (startInput) {
+        const clearGps = () => {
+            const v = (startInput.value || '').trim().toLowerCase();
+            if (v.includes('gps') || v === 'aktueller standort') {
+                startInput.dataset.gpsCleared = '1';
+                startInput.value = '';
+            }
+        };
+        ['pointerdown', 'focus', 'click'].forEach((ev) => startInput.addEventListener(ev, clearGps, true));
+    }
+
+    function notify(msg, isErr) {
+        if (typeof showToast === 'function') {
+            try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
+        }
+        let el = document.getElementById('ladestier-v58-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'ladestier-v58-toast';
+            el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
+            document.body.appendChild(el);
+        }
+        el.style.background = isErr ? '#FEE2E2' : '#FFD600';
+        el.style.color = '#0A0A0A';
+        el.textContent = msg;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+    }
+
+    document.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+
+        for (const mid of MODAL_IDS) {
+            if (t.id === mid) { e.preventDefault(); window.closeModal(mid); return; }
+        }
+        const modal = t.closest('#info-modal, #api-modal, #install-modal');
+        if (modal) {
+            const btn = t.closest('button, [role="button"]');
+            if (btn) {
+                const lbl = ((btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '')).toLowerCase();
+                if (lbl.includes('schließ') || lbl.includes('schliess') || lbl.includes('verstanden') || lbl.includes('close') || lbl.includes('abbrechen')) {
+                    e.preventDefault(); e.stopPropagation();
+                    window.closeModal(modal.id);
+                    return;
+                }
+            }
+        }
+        if (t.closest('#btn-info')) { e.preventDefault(); window.openModal('info-modal'); return; }
+        if (t.closest('#btn-api-settings')) { e.preventDefault(); window.openModal('api-modal'); return; }
+        if (t.closest('#btn-install')) { e.preventDefault(); window.openModal('install-modal'); return; }
+
+        if (t.closest('#btn-api-save')) {
+            e.preventDefault(); e.stopPropagation();
+            const inp = document.getElementById('api-proxy-url');
+            const url = (inp && inp.value.trim()) || DEFAULT_WORKER_URL;
+            try {
+                if (typeof state !== 'undefined' && state) state.apiConfig = Object.assign({}, state.apiConfig || {}, { proxyUrl: url });
+                localStorage.setItem('ladestier_api_config_v3', JSON.stringify({ proxyUrl: url }));
+                if (typeof fetchChargingStations === 'function') fetchChargingStations(true);
+                window.closeModal('api-modal');
+                notify('API-Einstellungen gespeichert.', false);
+            } catch { notify('Speichern fehlgeschlagen.', true); }
+            return;
+        }
+        if (t.closest('#btn-api-reset')) {
+            e.preventDefault(); e.stopPropagation();
+            const inp = document.getElementById('api-proxy-url');
+            if (inp) inp.value = DEFAULT_WORKER_URL;
+            try {
+                if (typeof state !== 'undefined' && state) state.apiConfig = { econtrolKey: '', gmapsKey: '', ocKey: '', proxyUrl: DEFAULT_WORKER_URL };
+                localStorage.setItem('ladestier_api_config_v3', JSON.stringify({ proxyUrl: DEFAULT_WORKER_URL }));
+                if (typeof fetchChargingStations === 'function') fetchChargingStations(true);
+                notify('API auf Standard zurückgesetzt.', false);
+            } catch { notify('Zurücksetzen fehlgeschlagen.', true); }
+            return;
+        }
+        if (t.closest('#btn-theme-auto')) {
+            e.preventDefault(); e.stopPropagation();
+            try {
+                localStorage.removeItem('ladestier_theme');
+                localStorage.removeItem('ladestier_theme_manual_v1');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', prefersDark);
+                document.body.classList.toggle('dark', prefersDark);
+                notify('Auto-Theme aktiviert.', false);
+            } catch {}
+            return;
+        }
+        if (t.closest('#btn-theme')) {
+            e.preventDefault();
+            const next = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', next);
+            document.body.classList.toggle('dark', next);
+            try { localStorage.setItem('ladestier_theme', next ? 'dark' : 'light'); } catch {}
+        }
+    }, true);
+
+    function getMap() {
+        if (typeof state !== 'undefined' && state && state.map) return state.map;
+        return window.map || null;
+    }
+
+    function setPin(map, lat, lng, label) {
+        if (!map || !window.L) return;
+        if (typeof state !== 'undefined' && state) {
+            state.userLat = lat;
+            state.userLng = lng;
+            state.locationLabel = label || `Punkt (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        }
+        if (typeof updateUserMarker === 'function') {
+            try { updateUserMarker(false); } catch {}
+        }
+        if (window.__v58Pin) {
+            try { map.removeLayer(window.__v58Pin); } catch {}
+        }
+        window.__v58Pin = L.circleMarker([lat, lng], {
+            radius: 9, color: '#0A0A0A', weight: 3, fillColor: '#FFD600', fillOpacity: 1
+        }).bindTooltip(label || 'Standort').addTo(map);
+    }
+
+    function wireMap() {
+        const map = getMap();
+        if (!map || !window.L) return;
+        if (!map.__v58Bound) {
+            map.__v58Bound = true;
+            map.on('click', (e) => {
+                if (!e || !e.latlng) return;
+                setPin(map, e.latlng.lat, e.latlng.lng, `Punkt (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
+                if (typeof state !== 'undefined' && state && state.destLat !== null && typeof calculateRoute === 'function') {
+                    try { calculateRoute(); } catch {}
+                } else if (typeof fetchChargingStations === 'function') {
+                    try { fetchChargingStations(true); } catch {}
+                }
+            });
+        }
+        try { map.invalidateSize(); } catch {}
+        if (!window.__v58Pin && map.getCenter) {
+            const c = map.getCenter();
+            setPin(map, c.lat, c.lng, 'Standort');
+        }
+    }
+
+    window.addEventListener('load', () => {
+        try {
+            if (localStorage.getItem('ladestier_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+            }
+        } catch {}
+        wireMap();
+        setTimeout(wireMap, 500);
+        setTimeout(wireMap, 1500);
+    });
+})();
+</script>
+
 </body>
 </html>

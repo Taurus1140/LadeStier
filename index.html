@@ -244,11 +244,19 @@
             </div>
 
             <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-3">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="font-display text-sm font-bold text-[#0A0A0A] tracking-wider flex items-center gap-1.5">
-                        <span id="list-heading">STATIONEN IN DER NÄHE</span>
-                    </h2>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 px-1">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display text-sm font-bold text-[#0A0A0A] tracking-wider flex items-center gap-1.5">
+                            <span id="list-heading">STATIONEN IN DER NÄHE</span>
+                        </h2>
+                        <span id="data-freshness-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-700">Stand: –</span>
+                    </div>
                     <div class="flex items-center gap-1.5">
+                        <button id="btn-no-time" type="button" title="Keine Zeit: Schnellladen (≥100 kW) &amp; Top-1 mit max. 2 km Umweg"
+                                class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
+                            <i data-lucide="timer-off" class="w-3 h-3 text-amber-600"></i>
+                            KEINE ZEIT
+                        </button>
                         <button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
                                 class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
@@ -361,6 +369,10 @@
                     <input id="api-ocm-key" type="text" placeholder="optional"
                            class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD600]">
                 </div>
+                <label class="flex items-center gap-2 text-xs font-medium text-neutral-700 cursor-pointer select-none">
+                    <input id="api-show-raw-operator" type="checkbox" class="rounded border-neutral-300 text-[#0A0A0A] focus:ring-[#FFD600]">
+                    <span>Roaming-Transparenz: Roh-Betreiber (operator) in Liste &amp; Info anzeigen</span>
+                </label>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-200">
                     <button id="btn-theme-auto" type="button" class="px-3 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0A0A0A] font-display font-semibold tracking-wider transition">
                         AUTO-THEME
@@ -531,6 +543,10 @@
             radiusKm: 10,
             speedFilter: 'all',
             onlyFavorites: false,
+            noTimeMode: false,
+            showRawOperator: localStorage.getItem('ladestier_show_raw_op_v1') === '1',
+            lastUpdatedTs: null,
+            lastSourceLabel: 'Demo',
             favCollapsed: localStorage.getItem('ladestier_fav_collapsed_v1') === '1',
             stations: [],
             favorites: loadJson(KEY_FAVS, []),
@@ -681,6 +697,7 @@
                         address: s.address || 'Österreich',
                         lat: sLat,
                         lng: sLng,
+                        rawOperator: op || '–',
                         provider: classifyProvider(op, '', name, opId),
                         powerKw,
                         type: powerKw >= 100 ? 'HPC' : (powerKw >= 50 ? 'DC' : 'AC'),
@@ -713,6 +730,7 @@
                     address: [info.AddressLine1, info.Postcode, info.Town].filter(Boolean).join(', ') || 'Österreich',
                     lat: info.Latitude,
                     lng: info.Longitude,
+                    rawOperator: op || '–',
                     provider: classifyProvider(op, '', info.Title || ''),
                     powerKw: Math.round(maxKw),
                     type: maxKw >= 100 ? 'HPC' : (maxKw >= 50 ? 'DC' : 'AC'),
@@ -740,7 +758,7 @@
                 const cached = readStationCache(cacheKey);
                 if (cached) {
                     state.stations = cached;
-                    updateInfoModalStatus('econtrol', cached.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'Cache'; updateInfoModalStatus('econtrol', cached.length);
                     loader.classList.add('hidden');
                     renderAll();
                     return;
@@ -752,14 +770,14 @@
                 if (ecStations.length) {
                     state.stations = ecStations;
                     writeStationCache(cacheKey, ecStations);
-                    updateInfoModalStatus('econtrol', ecStations.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'E-Control'; updateInfoModalStatus('econtrol', ecStations.length);
                     return;
                 }
 
                 const ocmStations = await fetchOpenChargeMapFree(searchLat, searchLng, searchRadiusKm, state.apiConfig.ocmKey);
                 if (ocmStations.length) {
                     state.stations = ocmStations;
-                    updateInfoModalStatus('live', ocmStations.length);
+                    state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'OCM'; updateInfoModalStatus('live', ocmStations.length);
                     return;
                 }
 
@@ -767,7 +785,7 @@
                     .map(s => ({ ...s, distTmp: calculateDistanceKm(searchLat, searchLng, s.lat, s.lng) }))
                     .sort((a, b) => a.distTmp - b.distTmp)
                     .map(({ distTmp, ...rest }) => rest);
-                updateInfoModalStatus('demo', state.stations.length);
+                state.lastUpdatedTs = Date.now(); state.lastSourceLabel = 'Demo'; updateInfoModalStatus('demo', state.stations.length);
             } finally {
                 loader.classList.add('hidden');
                 renderAll();
@@ -839,6 +857,21 @@
             fetchChargingStations(true);
         }
 
+        function getRecommendedCardLabel(provider) {
+            if (provider === 'wien_energie') return 'Karte: Wien Energie';
+            if (provider === 'smatrics') return 'Karte: EnBW';
+            if (provider === 'electra') return 'Karte: Elektra';
+            if (provider === 'roaming') return 'Karte: Wien Energie (Roaming)';
+            return 'Karte: Ad-hoc / Sonstige';
+        }
+
+        function formatFreshnessText() {
+            if (!state.lastUpdatedTs) return 'Stand: –';
+            const mins = Math.max(0, Math.floor((Date.now() - state.lastUpdatedTs) / 60000));
+            const ageText = mins === 0 ? 'gerade eben' : `vor ${mins} Min.`;
+            return `${state.lastSourceLabel} · ${ageText}`;
+        }
+
         function getStatusVisual(s) {
             const mark = state.userStatus[s.id]?.status;
             if (mark === 'broken' || mark === 'busy') {
@@ -886,12 +919,13 @@
                     };
                 })
                 .filter(s => {
+                    if (state.noTimeMode) return s.powerKw >= 100;
                     if (state.speedFilter === 'slow') return s.powerKw <= 22;
                     if (state.speedFilter === 'fast') return s.powerKw >= 100;
                     return true;
                 })
                 .filter(s => {
-                    if (hasRoute) return s.detourKm !== null && s.detourKm <= 2;
+                    if (hasRoute || state.noTimeMode) return s.detourKm !== null && s.detourKm <= 2;
                     return s.distance <= radiusKm;
                 });
 
@@ -1017,6 +1051,7 @@
                                 </span>
                                 <span class="px-2.5 py-1 rounded ${top.vis.blocked ? 'bg-[#DC2626]' : 'bg-[#16A34A]'} text-white text-xs font-bold">${escapeHtml(top.vis.label)}</span>
                                 <span class="px-2.5 py-1 rounded bg-[#1F1F1F] border border-neutral-700 text-neutral-200 text-xs font-semibold">${escapeHtml(p.label)}</span>
+                                <span class="px-2.5 py-1 rounded bg-[#FFD600]/15 border border-[#FFD600]/50 text-[#FFD600] text-xs font-semibold">${escapeHtml(getRecommendedCardLabel(top.provider))}</span>
                             </div>
                             <div>
                                 <h2 class="font-display text-xl sm:text-3xl font-bold tracking-wide leading-snug text-white">${escapeHtml(top.name)}</h2>
@@ -1043,7 +1078,13 @@
         }
 
         function renderAll() {
-            const processed = processStations();
+            const freshBadge = document.getElementById('data-freshness-badge');
+            if (freshBadge) freshBadge.textContent = formatFreshnessText();
+
+            let processed = processStations();
+            if (state.noTimeMode && processed.length) {
+                processed = [processed[0]];
+            }
             const filtered = state.onlyFavorites ? processed.filter(s => s.isFav) : processed;
 
             renderFavoritesStrip();
@@ -1060,12 +1101,14 @@
                     const isRec = s.id === state.recommendedId;
                     const p = s.providerInfo;
                     const distText = s.detourKm !== null ? `+${s.detourKm.toFixed(1)} km Umweg` : `${s.distance.toFixed(1)} km`;
+                    const cardHint = getRecommendedCardLabel(s.provider);
                     return `
-                        <article onclick="focusStation('${escapeHtml(s.id)}')" class="bg-white rounded-xl p-4 border-2 transition cursor-pointer ${isRec ? 'border-[#0A0A0A] ring-2 ring-[#FFD600] shadow-md' : 'border-neutral-200 hover:border-[#0A0A0A] shadow-sm'}">
+                        <article onclick="focusStation('${escapeHtml(s.id)}')" class="bg-white rounded-xl p-4 border transition cursor-pointer ${isRec ? 'border-neutral-400 shadow-sm' : 'border-neutral-200 hover:border-[#0A0A0A] shadow-sm'}">
                             <div class="flex items-start justify-between gap-2 mb-1.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    ${isRec ? `<span class="px-2 py-0.5 rounded bg-[#FFD600] text-[#0A0A0A] font-display text-[10px] font-bold tracking-wider">★ EMPFEHLUNG</span>` : ''}
+                                    ${isRec ? `<span class="px-2 py-0.5 rounded bg-neutral-200 text-[#0A0A0A] font-display text-[10px] font-bold tracking-wider">★ EMPFEHLUNG</span>` : ''}
                                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.badgeClass}">${escapeHtml(p.label)}</span>
+                                    <span class="text-[10px] font-semibold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${escapeHtml(cardHint)}</span>
                                     <span class="text-[10px] font-bold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${s.powerKw} kW ${escapeHtml(s.type)}</span>
                                 </div>
                                 <button onclick="toggleFavorite('${escapeHtml(s.id)}', event)" class="p-1 rounded-lg hover:bg-neutral-100 transition shrink-0">
@@ -1074,6 +1117,7 @@
                             </div>
                             <h3 class="font-display font-bold text-[#0A0A0A] text-base sm:text-lg tracking-wide leading-snug">${escapeHtml(s.name)}</h3>
                             <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(s.address)}</p>
+                            ${state.showRawOperator ? `<p class="text-[10px] font-mono text-neutral-400 mt-0.5">operator: ${escapeHtml(s.rawOperator || '–')}</p>` : ''}
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border font-semibold ${s.vis.badgeClass}">
                                     <span class="w-2 h-2 rounded-full ${s.vis.dot}"></span> ${escapeHtml(s.vis.label)}
@@ -1196,6 +1240,26 @@
                 if (mq.addEventListener) mq.addEventListener('change', onSystemThemeChange);
                 else if (mq.addListener) mq.addListener(onSystemThemeChange);
             }
+
+            const rawOpCheckbox = document.getElementById('api-show-raw-operator');
+            if (rawOpCheckbox) {
+                rawOpCheckbox.checked = Boolean(state.showRawOperator);
+                rawOpCheckbox.addEventListener('change', () => {
+                    state.showRawOperator = rawOpCheckbox.checked;
+                    try { localStorage.setItem('ladestier_show_raw_op_v1', state.showRawOperator ? '1' : '0'); } catch {}
+                    renderAll();
+                });
+            }
+
+            document.getElementById('btn-no-time').addEventListener('click', (e) => {
+                state.noTimeMode = !state.noTimeMode;
+                e.currentTarget.className = state.noTimeMode
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] transition flex items-center gap-1'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1';
+                renderAll();
+                fetchChargingStations(true);
+                showToast(state.noTimeMode ? '„Keine Zeit“-Modus aktiv (HPC · max. 2 km Umweg)' : '„Keine Zeit“-Modus beendet', 'info');
+            });
 
             document.getElementById('btn-refresh').addEventListener('click', () => {
                 fetchChargingStations(true);

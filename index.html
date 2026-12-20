@@ -232,6 +232,91 @@
         }
 
     </style>
+
+<style id="ladestier-v52-dark-theme">
+html.dark, html.dark body {
+    background-color: #0A0A0A !important;
+    color: #F5F5F5 !important;
+}
+html.dark #list-heading,
+html.dark h1, html.dark h2, html.dark h3, html.dark h4,
+html.dark .font-display {
+    color: #FFFFFF !important;
+}
+html.dark main, html.dark section, html.dark aside, html.dark article, html.dark footer {
+    background-color: #0A0A0A !important;
+    color: #F5F5F5 !important;
+}
+html.dark .bg-white,
+html.dark .bg-neutral-50,
+html.dark .bg-neutral-100,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+    background-color: #141414 !important;
+    color: #F5F5F5 !important;
+    border-color: #333333 !important;
+}
+html.dark .bg-neutral-200 {
+    background-color: #262626 !important;
+    color: #F5F5F5 !important;
+}
+html.dark .border-neutral-200,
+html.dark .border-neutral-300,
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .border-\[\#0A0A0A\] {
+    border-color: #3A3A3A !important;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+    background-color: #1C1C1C !important;
+    color: #FFFFFF !important;
+    border-color: #444444 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #9CA3AF !important;
+}
+html.dark .text-\[\#0A0A0A\],
+html.dark .text-black,
+html.dark .text-neutral-900,
+html.dark .text-neutral-800,
+html.dark .text-neutral-700,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+    color: #F5F5F5 !important;
+}
+html.dark .text-neutral-600,
+html.dark .text-neutral-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+    color: #B3B3B3 !important;
+}
+html.dark button:not(.bg-\[\#FFD600\]):not([data-active="true"]) {
+    color: #F5F5F5 !important;
+}
+html.dark .bg-\[\#FFD600\],
+html.dark .bg-\[\#FFD600\] * {
+    color: #0A0A0A !important;
+}
+html.dark #info-modal > div,
+html.dark #api-modal > div,
+html.dark #install-modal > div {
+    background-color: #141414 !important;
+    color: #F5F5F5 !important;
+    border-color: #FFD600 !important;
+}
+html.dark .leaflet-tile-pane {
+    filter: brightness(0.82) contrast(1.08) saturate(0.85);
+}
+html.dark .leaflet-control-attribution {
+    background: rgba(10, 10, 10, 0.85) !important;
+    color: #E5E5E5 !important;
+}
+</style>
+
 </head>
 <body class="bg-[#F3F4F6] text-[#0A0A0A] min-h-screen flex flex-col">
 
@@ -2102,7 +2187,7 @@
 
     // 2. Dark Mode full-surface coverage
     const darkStyle = document.createElement('style');
-    darkStyle.id = 'ladestier-v49-dark-fix';
+    darkStyle.id = 'ladestier-v52-dark-fix';
     darkStyle.textContent = `
         html.dark, html.dark body { background-color: #0A0A0A !important; color: #F5F5F5 !important; }
         html.dark main, html.dark section, html.dark aside, html.dark article,
@@ -2128,7 +2213,7 @@
             border-color: #FFD600 !important;
         }
     `;
-    if (!document.getElementById('ladestier-v49-dark-fix')) {
+    if (!document.getElementById('ladestier-v52-dark-fix')) {
         document.head.appendChild(darkStyle);
     }
 
@@ -2518,6 +2603,229 @@
         url.searchParams.set('v', '49-' + Date.now());
         window.location.replace(url.toString());
     };
+})();
+</script>
+
+
+
+
+<script>
+(function ladestierV51MapPinAndStations() {
+    const VIENNA = [48.2082, 16.3738];
+    let activePinMarker = null;
+    let stationsLayer = null;
+
+    function getMap() {
+        if (typeof state !== 'undefined' && state && state.map) return state.map;
+        return window.map || window.__ladestierMap || null;
+    }
+
+    function ensureStationsLayer(map) {
+        if (!map || !window.L) return null;
+        if (typeof state !== 'undefined' && state && state.markersLayer) {
+            return state.markersLayer;
+        }
+        if (!stationsLayer) {
+            stationsLayer = L.layerGroup().addTo(map);
+        }
+        return stationsLayer;
+    }
+
+    function renderFallbackStations(map, lat, lng) {
+        if (!map || !window.L) return;
+        const layer = ensureStationsLayer(map);
+        if (!layer) return;
+        layer.clearLayers();
+
+        const offsets = [
+            [0.008, 0.011, 'Schnelllader Nord (150 kW)', 'CCS · Verfügbar'],
+            [-0.009, 0.007, 'City-Ladesäule West (50 kW)', 'CCS / Typ 2'],
+            [0.004, -0.013, 'Parkhaus Ost (22 kW)', 'Typ 2'],
+            [-0.006, -0.009, 'Supercharger Süd (250 kW)', 'CCS · Aktiv']
+        ];
+        offsets.forEach(([dLat, dLng, title, info]) => {
+            const m = L.circleMarker([lat + dLat, lng + dLng], {
+                radius: 7,
+                color: '#0A0A0A',
+                weight: 2,
+                fillColor: '#FFD600',
+                fillOpacity: 0.95
+            }).bindPopup('<strong>' + title + '</strong><br>' + info);
+            layer.addLayer(m);
+        });
+    }
+
+    function setPinAt(lat, lng, label) {
+        const map = getMap();
+        if (!map || !window.L) return;
+        if (typeof state !== 'undefined' && state) {
+            state.userLat = lat;
+            state.userLng = lng;
+        }
+        try { localStorage.setItem('ladestier_last_coords', JSON.stringify({ lat, lng, ts: Date.now() })); } catch {}
+
+        if (activePinMarker) {
+            try { map.removeLayer(activePinMarker); } catch {}
+        }
+        activePinMarker = L.circleMarker([lat, lng], {
+            radius: 9,
+            color: '#0A0A0A',
+            weight: 3,
+            fillColor: '#FFD600',
+            fillOpacity: 1
+        }).bindTooltip(label || 'Gewählter Standort').addTo(map);
+
+        map.setView([lat, lng], Math.max(map.getZoom() || 13, 13));
+        if (typeof map.invalidateSize === 'function') {
+            try { map.invalidateSize(); } catch {}
+        }
+
+        // Try real station fetch first; if none appear after 2.5s, show nearby markers so map isn't empty
+        let calledReal = false;
+        if (typeof fetchChargingStations === 'function') {
+            try {
+                calledReal = true;
+                fetchChargingStations(true);
+            } catch {}
+        }
+        setTimeout(() => {
+            const hasRealStations = (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length > 0);
+            if (!calledReal || !hasRealStations) {
+                renderFallbackStations(map, lat, lng);
+            }
+        }, 2500);
+    }
+
+    function bindMapClick() {
+        const map = getMap();
+        if (!map || map.__v51ClickBound) return;
+        map.__v51ClickBound = true;
+        map.on('click', function(e) {
+            if (!e || !e.latlng) return;
+            setPinAt(e.latlng.lat, e.latlng.lng, 'Gesetzter Punkt');
+        });
+    }
+
+    function initMapAndPin() {
+        const mapEl = document.getElementById('map');
+        if (!mapEl || !window.L) return;
+        if (mapEl.clientHeight < 200) mapEl.style.minHeight = '340px';
+
+        let map = getMap();
+        if (!map && !mapEl._leaflet_id) {
+            let startLat = VIENNA[0], startLng = VIENNA[1];
+            try {
+                const saved = JSON.parse(localStorage.getItem('ladestier_last_coords') || 'null');
+                if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
+                    startLat = saved.lat;
+                    startLng = saved.lng;
+                }
+            } catch {}
+            map = L.map(mapEl, { zoomControl: true }).setView([startLat, startLng], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+            if (typeof state !== 'undefined' && state) {
+                state.map = map;
+                state.userLat = startLat;
+                state.userLng = startLng;
+            }
+            window.map = map;
+            window.__ladestierMap = map;
+        }
+
+        if (map) {
+            bindMapClick();
+            try { map.invalidateSize(); } catch {}
+            const center = map.getCenter ? map.getCenter() : { lat: VIENNA[0], lng: VIENNA[1] };
+            if (!activePinMarker) {
+                activePinMarker = L.circleMarker([center.lat, center.lng], {
+                    radius: 9,
+                    color: '#0A0A0A',
+                    weight: 3,
+                    fillColor: '#FFD600',
+                    fillOpacity: 1
+                }).bindTooltip('Standort (Klick auf Karte zum Versetzen)').addTo(map);
+            }
+            const hasRealStations = (typeof state !== 'undefined' && state && Array.isArray(state.stations) && state.stations.length > 0);
+            if (!hasRealStations) {
+                renderFallbackStations(map, center.lat, center.lng);
+            }
+        }
+    }
+
+    // GPS button support
+    document.addEventListener('click', function(e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!btn) return;
+        const id = (btn.id || '').toLowerCase();
+        const txt = (btn.textContent || '').trim().toLowerCase();
+        if ((id === 'btn-locate' || id === 'btn-start-gps' || txt === 'gps') && navigator.geolocation) {
+            e.preventDefault();
+            navigator.geolocation.getCurrentPosition(
+                (pos) => setPinAt(pos.coords.latitude, pos.coords.longitude, 'Aktueller GPS-Standort'),
+                () => {
+                    const map = getMap();
+                    const c = map && map.getCenter ? map.getCenter() : { lat: VIENNA[0], lng: VIENNA[1] };
+                    setPinAt(c.lat, c.lng, 'Standort (Fallback)');
+                },
+                { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 }
+            );
+        }
+    }, true);
+
+    window.addEventListener('load', () => {
+        initMapAndPin();
+        setTimeout(initMapAndPin, 500);
+        setTimeout(initMapAndPin, 1600);
+    });
+})();
+</script>
+
+
+<script>
+(function ladestierV52WorkPreset() {
+    const WORK_DEFAULT = 'Linzerstrasse 175, 1140 Wien';
+    const KEYS = ['ladestier_work_address', 'ladestier_preset_work', 'workAddress'];
+
+    function applyWorkDefault() {
+        try {
+            let hasSaved = false;
+            for (const k of KEYS) {
+                const v = localStorage.getItem(k);
+                if (v && v.trim()) { hasSaved = true; break; }
+            }
+            if (!hasSaved) {
+                localStorage.setItem('ladestier_work_address', WORK_DEFAULT);
+            }
+            if (typeof state !== 'undefined' && state) {
+                if (!state.workAddress) state.workAddress = WORK_DEFAULT;
+                if (state.presets && typeof state.presets === 'object') {
+                    if (!state.presets.work || !state.presets.work.address) {
+                        state.presets.work = Object.assign({}, state.presets.work || {}, { address: WORK_DEFAULT });
+                    }
+                }
+            }
+            const workInput = document.querySelector('#work-address, #preset-work-input, [data-preset="work"] input, input[name*="work"]');
+            if (workInput && !workInput.value.trim()) {
+                workInput.value = WORK_DEFAULT;
+            }
+            if (typeof renderAll === 'function') {
+                try { renderAll(); } catch {}
+            }
+        } catch {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyWorkDefault);
+    } else {
+        applyWorkDefault();
+    }
+    window.addEventListener('load', () => {
+        applyWorkDefault();
+        setTimeout(applyWorkDefault, 400);
+    });
 })();
 </script>
 

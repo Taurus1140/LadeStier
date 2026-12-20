@@ -269,6 +269,15 @@
         <section aria-label="Standort und Route" class="bg-white border-2 border-[#0A0A0A] rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2.5">
             
 
+            
+            <!-- Aufklappbarer Startpunkt (erscheint OBERHALB von Ziel, wenn Route aktiviert wird) -->
+            <div id="start-point-row" class="hidden mb-2 flex items-center gap-2 bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-neutral-600 shrink-0"></i>
+                <span class="text-[11px] font-bold text-neutral-600 shrink-0">Start:</span>
+                <input id="start-point-input" type="text" placeholder="Aktueller Standort (GPS)"
+                       class="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0A0A0A] placeholder-neutral-500 focus:outline-none">
+                <button type="button" id="btn-start-gps" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-neutral-300 text-[#0A0A0A] hover:border-[#0A0A0A]">GPS</button>
+            </div>
             <form id="dest-form" class="relative flex items-center gap-2">
                 <div class="relative flex-1">
                     <i data-lucide="flag" class="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -283,16 +292,7 @@
                     ROUTE
                 </button>
             </form>
-            <!-- Aufklappbarer Startpunkt (erscheint erst, wenn ein Ziel eingetragen ist) -->
-            <div id="start-point-row" class="hidden mt-1.5 flex items-center gap-2 bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-1.5">
-                <i data-lucide="navigation" class="w-3.5 h-3.5 text-neutral-600 shrink-0"></i>
-                <span class="text-[11px] font-bold text-neutral-600 shrink-0">Start:</span>
-                <input id="start-point-input" type="text" placeholder="Aktueller Standort (GPS)"
-                       class="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0A0A0A] placeholder-neutral-500 focus:outline-none">
-                <button type="button" id="btn-start-gps" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-neutral-300 text-[#0A0A0A] hover:border-[#0A0A0A]">GPS</button>
-            </div>
-
-            <!-- Eigene Zeile unterhalb Route/Ziel: Zuhause & Arbeit + Bearbeiten (localStorage) -->
+<!-- Eigene Zeile unterhalb Route/Ziel: Zuhause & Arbeit + Bearbeiten (localStorage) -->
             <div id="preset-shortcuts-row" class="mt-2 flex items-center gap-2">
                 <button type="button" id="btn-preset-home"
                         class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-display font-bold tracking-wider border-2 border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#FFD600]/30 transition">
@@ -309,35 +309,39 @@
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
-
-            <!-- Kompaktes Bearbeiten-Panel für Zuhause & Arbeit (localStorage) -->
-            <div id="preset-editor-panel" class="hidden mt-2 p-3 rounded-xl border-2 border-[#0A0A0A] bg-neutral-50 space-y-2">
-                <div class="text-[11px] font-display font-bold tracking-wider uppercase text-[#0A0A0A]">Zuhause &amp; Arbeit speichern (lokal)</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Bearbeiten-Panel für Zuhause & Arbeit (Adresse + optional Geocoding oder Standort übernehmen) -->
+            <div id="preset-editor-panel" class="hidden mt-2 p-3 rounded-xl border-2 border-[#0A0A0A] bg-neutral-50 space-y-2.5">
+                <div class="text-[11px] font-display font-bold tracking-wider uppercase text-[#0A0A0A]">Zuhause &amp; Arbeit (Adresse eingeben)</div>
+                <div class="space-y-2">
                     <div class="space-y-1">
-                        <label class="block text-[10px] font-bold text-neutral-600">Zuhause (Label / lat,lng)</label>
-                        <input id="preset-home-label" type="text" placeholder="z. B. Penzing" class="w-full px-2 py-1 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
-                        <input id="preset-home-coords" type="text" placeholder="48.2082, 16.3738" class="w-full px-2 py-1 text-xs font-mono rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                        <label class="block text-[10px] font-bold text-neutral-600">Zuhause (Adresse)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="preset-home-address" type="text" placeholder="Adresse eingeben (z. B. Mariahilfer Straße 1, Wien)"
+                                   class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                            <button type="button" id="btn-use-gps-home"
+                                    class="shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">
+                                Standort übernehmen
+                            </button>
+                        </div>
                     </div>
                     <div class="space-y-1">
-                        <label class="block text-[10px] font-bold text-neutral-600">Arbeit (Label / lat,lng)</label>
-                        <input id="preset-work-label" type="text" placeholder="z. B. Büro Wien" class="w-full px-2 py-1 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
-                        <input id="preset-work-coords" type="text" placeholder="48.2100, 16.3800" class="w-full px-2 py-1 text-xs font-mono rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                        <label class="block text-[10px] font-bold text-neutral-600">Arbeit (Adresse)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="preset-work-address" type="text" placeholder="Adresse eingeben (z. B. Stephansplatz 1, Wien)"
+                                   class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white text-[#0A0A0A]">
+                            <button type="button" id="btn-use-gps-work"
+                                    class="shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">
+                                Standort übernehmen
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" id="btn-gps-to-home" class="text-[10px] font-bold px-2 py-1 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">GPS → Zuhause</button>
-                        <button type="button" id="btn-gps-to-work" class="text-[10px] font-bold px-2 py-1 rounded-lg border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]">GPS → Arbeit</button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" id="btn-preset-cancel" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-neutral-700">Abbrechen</button>
-                        <button type="button" id="btn-preset-save" class="text-[10px] font-bold px-3 py-1 rounded-lg border border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A]">Speichern</button>
-                    </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1">
+                    <button type="button" id="btn-preset-cancel" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-neutral-700">Abbrechen</button>
+                    <button type="button" id="btn-preset-save" class="text-[10px] font-bold px-3 py-1 rounded-lg border border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A]">Speichern</button>
                 </div>
             </div>
-
-        </section>
+</section>
 
         <section aria-label="Ladegeschwindigkeit wählen" class="bg-white border-2 border-[#0A0A0A] rounded-2xl p-2 shadow-sm">
             <div class="grid grid-cols-3 gap-2">
@@ -1671,10 +1675,12 @@
     </script>
 
 <script>
-        // Zuhause & Arbeit Presets (localStorage) + aufklappbarer Startpunkt bei gesetztem Ziel
+        // Zuhause & Arbeit Presets (localStorage, Adress-basiert) + Navi-Start oberhalb Ziel + GPS/Karte-Fix
         (function initPresetsAndStartRow() {
-            const KEY = 'ladestier_presets_v1';
+            const KEY = 'ladestier_presets_v2';
             const destInput = document.getElementById('dest-input');
+            const destForm = document.getElementById('dest-form');
+            const clearRouteBtn = document.getElementById('btn-clear-route');
             const startRow = document.getElementById('start-point-row');
             const startInput = document.getElementById('start-point-input');
             const btnStartGps = document.getElementById('btn-start-gps');
@@ -1682,14 +1688,14 @@
             const btnWork = document.getElementById('btn-preset-work');
             const btnEdit = document.getElementById('btn-preset-edit');
             const editorPanel = document.getElementById('preset-editor-panel');
-            const homeLabel = document.getElementById('preset-home-label');
-            const homeCoords = document.getElementById('preset-home-coords');
-            const workLabel = document.getElementById('preset-work-label');
-            const workCoords = document.getElementById('preset-work-coords');
-            const btnGpsHome = document.getElementById('btn-gps-to-home');
-            const btnGpsWork = document.getElementById('btn-gps-to-work');
+            const homeAddr = document.getElementById('preset-home-address');
+            const workAddr = document.getElementById('preset-work-address');
+            const btnUseGpsHome = document.getElementById('btn-use-gps-home');
+            const btnUseGpsWork = document.getElementById('btn-use-gps-work');
             const btnCancel = document.getElementById('btn-preset-cancel');
             const btnSave = document.getElementById('btn-preset-save');
+
+            let routeModeActive = false;
 
             function loadPresets() {
                 try {
@@ -1710,18 +1716,32 @@
                 try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
             }
 
-            function parseCoords(str) {
-                if (!str) return null;
-                const parts = String(str).split(',').map(s => Number(s.trim()));
-                if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return null;
-                if (Math.abs(parts[0]) > 90 || Math.abs(parts[1]) > 180) return null;
-                return { lat: parts[0], lng: parts[1] };
+            function refreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    try { window.lucide.createIcons(); } catch {}
+                }
+            }
+
+            function fixMapLayout() {
+                try {
+                    if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+                        setTimeout(() => map.invalidateSize(), 60);
+                        setTimeout(() => map.invalidateSize(), 260);
+                    }
+                } catch {}
             }
 
             function syncStartRowVisibility() {
                 if (!startRow || !destInput) return;
                 const hasDest = destInput.value.trim().length > 0;
-                startRow.classList.toggle('hidden', !hasDest);
+                if (!hasDest) routeModeActive = false;
+                const show = routeModeActive && hasDest;
+                startRow.classList.toggle('hidden', !show);
+                if (show && startInput && !startInput.value.trim()) {
+                    startInput.value = 'Aktueller Standort (GPS)';
+                }
+                fixMapLayout();
+                refreshIcons();
             }
 
             function refreshButtons() {
@@ -1729,25 +1749,81 @@
                 if (btnHome) {
                     const active = p.active === 'home';
                     btnHome.classList.toggle('bg-[#FFD600]', active);
-                    btnHome.querySelector('span').textContent = (p.home && p.home.label) ? p.home.label : 'Zuhause';
+                    const span = btnHome.querySelector('span');
+                    if (span) span.textContent = (p.home && p.home.address) ? 'Zuhause' : 'Zuhause';
+                    btnHome.title = (p.home && p.home.address) ? p.home.address : 'Adresse für Zuhause eingeben';
                 }
                 if (btnWork) {
                     const active = p.active === 'work';
                     btnWork.classList.toggle('bg-[#FFD600]', active);
-                    btnWork.querySelector('span').textContent = (p.work && p.work.label) ? p.work.label : 'Arbeit';
+                    const span = btnWork.querySelector('span');
+                    if (span) span.textContent = (p.work && p.work.address) ? 'Arbeit' : 'Arbeit';
+                    btnWork.title = (p.work && p.work.address) ? p.work.address : 'Adresse für Arbeit eingeben';
                 }
             }
 
-            function applyPreset(kind) {
+            async function geocodeAddress(address) {
+                const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address);
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error('Geocoding failed');
+                const arr = await res.json();
+                if (!Array.isArray(arr) || !arr.length) return null;
+                const lat = Number(arr[0].lat);
+                const lng = Number(arr[0].lon);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+                return { lat, lng };
+            }
+
+            function triggerRealGps(onSuccessLabel) {
+                if (!navigator.geolocation) {
+                    if (typeof showToast === 'function') showToast('Standort wird vom Browser nicht unterstützt', 'error');
+                    return;
+                }
+                if (typeof locateUser === 'function') {
+                    try { locateUser(); } catch {}
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (typeof state !== 'undefined' && state) {
+                            state.userLat = lat;
+                            state.userLng = lng;
+                        }
+                        if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
+                            map.setView([lat, lng], 14);
+                        }
+                        fixMapLayout();
+                        if (typeof renderAll === 'function') renderAll();
+                        if (onSuccessLabel && typeof showToast === 'function') showToast(onSuccessLabel, 'info');
+                    },
+                    () => {
+                        if (typeof showToast === 'function') showToast('Standortfreigabe prüfen (GPS nicht verfügbar)', 'error');
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+                );
+            }
+
+            function openEditorFor(focusKind) {
+                const p = loadPresets();
+                if (homeAddr) homeAddr.value = (p.home && p.home.address) || '';
+                if (workAddr) workAddr.value = (p.work && p.work.address) || '';
+                if (editorPanel) {
+                    editorPanel.classList.remove('hidden');
+                    if (focusKind === 'home' && homeAddr) homeAddr.focus();
+                    if (focusKind === 'work' && workAddr) workAddr.focus();
+                }
+                fixMapLayout();
+                refreshIcons();
+            }
+
+            async function applyPreset(kind) {
                 const p = loadPresets();
                 const preset = p[kind];
-                if (!preset || !Number.isFinite(preset.lat) || !Number.isFinite(preset.lng)) {
-                    if (editorPanel) {
-                        editorPanel.classList.remove('hidden');
-                        populateEditor();
-                    }
+                if (!preset || !preset.address) {
+                    openEditorFor(kind);
                     if (typeof showToast === 'function') {
-                        showToast('Bitte zuerst Koordinaten speichern (oder GPS übernehmen).', 'info');
+                        showToast('Bitte Adresse eingeben oder Standort übernehmen.', 'info');
                     }
                     return;
                 }
@@ -1755,47 +1831,68 @@
                 savePresets(p);
                 refreshButtons();
 
+                let coords = (Number.isFinite(preset.lat) && Number.isFinite(preset.lng))
+                    ? { lat: preset.lat, lng: preset.lng }
+                    : null;
+                if (!coords) {
+                    coords = await geocodeAddress(preset.address);
+                    if (coords) {
+                        preset.lat = coords.lat;
+                        preset.lng = coords.lng;
+                        p[kind] = preset;
+                        savePresets(p);
+                    }
+                }
                 const hasDest = destInput && destInput.value.trim().length > 0;
                 if (hasDest && startInput) {
-                    startInput.value = preset.label || `${preset.lat.toFixed(4)}, ${preset.lng.toFixed(4)}`;
+                    routeModeActive = true;
+                    startInput.value = preset.address;
+                    syncStartRowVisibility();
                 }
-                if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
-                    map.setView([preset.lat, preset.lng], 13);
-                }
-                if (typeof state !== 'undefined' && state) {
-                    state.userLat = preset.lat;
-                    state.userLng = preset.lng;
+                if (coords) {
+                    if (typeof state !== 'undefined' && state) {
+                        state.userLat = coords.lat;
+                        state.userLng = coords.lng;
+                    }
+                    if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
+                        map.setView([coords.lat, coords.lng], 13);
+                    }
+                    fixMapLayout();
                     if (typeof renderAll === 'function') renderAll();
                 }
                 if (typeof showToast === 'function') {
-                    showToast(`Fokus: ${preset.label || (kind === 'home' ? 'Zuhause' : 'Arbeit')}`, 'info');
+                    showToast((kind === 'home' ? 'Zuhause: ' : 'Arbeit: ') + preset.address, 'info');
                 }
             }
 
-            function populateEditor() {
-                const p = loadPresets();
-                if (homeLabel) homeLabel.value = (p.home && p.home.label) || '';
-                if (homeCoords) homeCoords.value = (p.home && Number.isFinite(p.home.lat)) ? `${p.home.lat}, ${p.home.lng}` : '';
-                if (workLabel) workLabel.value = (p.work && p.work.label) || '';
-                if (workCoords) workCoords.value = (p.work && Number.isFinite(p.work.lat)) ? `${p.work.lat}, ${p.work.lng}` : '';
-            }
-
-            function fillFromGps(target) {
-                if (!navigator.geolocation) return;
-                navigator.geolocation.getCurrentPosition(pos => {
-                    const coordsStr = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-                    if (target === 'home' && homeCoords) homeCoords.value = coordsStr;
-                    if (target === 'work' && workCoords) workCoords.value = coordsStr;
-                    if (target === 'start' && startInput) startInput.value = 'Aktueller Standort (GPS)';
-                    if (typeof showToast === 'function') showToast('GPS-Koordinaten übernommen', 'info');
-                }, () => {
-                    if (typeof showToast === 'function') showToast('GPS nicht verfügbar', 'error');
+            if (destForm) {
+                destForm.addEventListener('submit', () => {
+                    if (destInput && destInput.value.trim().length > 0) {
+                        routeModeActive = true;
+                        syncStartRowVisibility();
+                    }
                 });
             }
-
             if (destInput) {
-                destInput.addEventListener('input', syncStartRowVisibility);
-                destInput.addEventListener('change', syncStartRowVisibility);
+                destInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && destInput.value.trim().length > 0) {
+                        routeModeActive = true;
+                        syncStartRowVisibility();
+                    }
+                });
+                destInput.addEventListener('input', () => {
+                    if (!destInput.value.trim()) {
+                        routeModeActive = false;
+                        syncStartRowVisibility();
+                    }
+                });
+            }
+            if (clearRouteBtn) {
+                clearRouteBtn.addEventListener('click', () => {
+                    routeModeActive = false;
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    syncStartRowVisibility();
+                });
             }
             if (btnStartGps) {
                 btnStartGps.addEventListener('click', () => {
@@ -1803,39 +1900,10 @@
                     p.active = null;
                     savePresets(p);
                     refreshButtons();
-                    fillFromGps('start');
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    triggerRealGps('Start: Aktueller Standort (GPS)');
                 });
             }
-            if (btnHome) btnHome.addEventListener('click', () => applyPreset('home'));
-            if (btnWork) btnWork.addEventListener('click', () => applyPreset('work'));
-            if (btnEdit && editorPanel) {
-                btnEdit.addEventListener('click', () => {
-                    editorPanel.classList.toggle('hidden');
-                    if (!editorPanel.classList.contains('hidden')) populateEditor();
-                });
-            }
-            if (btnGpsHome) btnGpsHome.addEventListener('click', () => fillFromGps('home'));
-            if (btnGpsWork) btnGpsWork.addEventListener('click', () => fillFromGps('work'));
-            if (btnCancel && editorPanel) btnCancel.addEventListener('click', () => editorPanel.classList.add('hidden'));
-            if (btnSave) {
-                btnSave.addEventListener('click', () => {
-                    const p = loadPresets();
-                    const hC = parseCoords(homeCoords && homeCoords.value);
-                    const wC = parseCoords(workCoords && workCoords.value);
-                    if (homeCoords && homeCoords.value.trim()) {
-                        p.home = hC ? { label: (homeLabel && homeLabel.value.trim()) || 'Zuhause', lat: hC.lat, lng: hC.lng } : p.home;
-                    }
-                    if (workCoords && workCoords.value.trim()) {
-                        p.work = wC ? { label: (workLabel && workLabel.value.trim()) || 'Arbeit', lat: wC.lat, lng: wC.lng } : p.work;
-                    }
-                    savePresets(p);
-                    refreshButtons();
-                    if (editorPanel) editorPanel.classList.add('hidden');
-                    if (typeof showToast === 'function') showToast('Zuhause & Arbeit lokal gespeichert', 'info');
-                });
-            }
-
-            
             document.addEventListener('click', (ev) => {
                 const target = ev.target && ev.target.closest ? ev.target.closest('[id*="locate"],[data-action*="locate"],#btn-locate') : null;
                 if (target) {
@@ -1845,12 +1913,89 @@
                         savePresets(p);
                         refreshButtons();
                     }
-                    if (startInput) startInput.value = '';
+                    if (startInput) startInput.value = 'Aktueller Standort (GPS)';
+                    fixMapLayout();
                 }
             }, true);
 
+            if (btnHome) btnHome.addEventListener('click', () => applyPreset('home'));
+            if (btnWork) btnWork.addEventListener('click', () => applyPreset('work'));
+            if (btnEdit) {
+                btnEdit.addEventListener('click', () => {
+                    if (editorPanel && !editorPanel.classList.contains('hidden')) {
+                        editorPanel.classList.add('hidden');
+                        fixMapLayout();
+                    } else {
+                        openEditorFor('home');
+                    }
+                });
+            }
+            if (btnUseGpsHome) {
+                btnUseGpsHome.addEventListener('click', () => {
+                    if (!navigator.geolocation) return;
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (homeAddr) homeAddr.value = `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                        const p = loadPresets();
+                        p.home = { address: homeAddr ? homeAddr.value : '', lat, lng };
+                        savePresets(p);
+                        if (typeof showToast === 'function') showToast('Standort für Zuhause übernommen', 'info');
+                    }, () => {
+                        if (typeof showToast === 'function') showToast('Standort nicht verfügbar', 'error');
+                    });
+                });
+            }
+            if (btnUseGpsWork) {
+                btnUseGpsWork.addEventListener('click', () => {
+                    if (!navigator.geolocation) return;
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        if (workAddr) workAddr.value = `Standort (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                        const p = loadPresets();
+                        p.work = { address: workAddr ? workAddr.value : '', lat, lng };
+                        savePresets(p);
+                        if (typeof showToast === 'function') showToast('Standort für Arbeit übernommen', 'info');
+                    }, () => {
+                        if (typeof showToast === 'function') showToast('Standort nicht verfügbar', 'error');
+                    });
+                });
+            }
+            if (btnCancel && editorPanel) {
+                btnCancel.addEventListener('click', () => {
+                    editorPanel.classList.add('hidden');
+                    fixMapLayout();
+                });
+            }
+            if (btnSave) {
+                btnSave.addEventListener('click', async () => {
+                    const p = loadPresets();
+                    const hText = homeAddr ? homeAddr.value.trim() : '';
+                    const wText = workAddr ? workAddr.value.trim() : '';
+                    if (hText) {
+                        const coords = await geocodeAddress(hText);
+                        p.home = { address: hText, lat: coords ? coords.lat : (p.home && p.home.lat), lng: coords ? coords.lng : (p.home && p.home.lng) };
+                    }
+                    if (wText) {
+                        const coords = await geocodeAddress(wText);
+                        p.work = { address: wText, lat: coords ? coords.lat : (p.work && p.work.lat), lng: coords ? coords.lng : (p.work && p.work.lng) };
+                    }
+                    savePresets(p);
+                    refreshButtons();
+                    if (editorPanel) editorPanel.classList.add('hidden');
+                    fixMapLayout();
+                    if (typeof showToast === 'function') showToast('Adressen lokal gespeichert', 'info');
+                });
+            }
+
+            window.addEventListener('load', () => {
+                refreshIcons();
+                fixMapLayout();
+            });
             syncStartRowVisibility();
             refreshButtons();
+            refreshIcons();
         })();
 </script>
 </body>

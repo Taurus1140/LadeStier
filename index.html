@@ -66,6 +66,13 @@
         .custom-scroll::-webkit-scrollbar-track { background: #E5E7EB; border-radius: 999px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #0A0A0A; border-radius: 999px; }
 
+        /* Logo im Dark Mode unverändert lassen */
+        .logo-badge {
+            background-color: #FFFFFF !important;
+            border-color: #0A0A0A !important;
+            color: #0A0A0A !important;
+        }
+
         @keyframes pulse-ring {
             0% { transform: scale(0.8); opacity: 0.95; }
             70%, 100% { transform: scale(2.0); opacity: 0; }
@@ -99,7 +106,7 @@
         .leaflet-container { font-family: 'Inter', system-ui, sans-serif !important; z-index: 10; }
 
         body.dark-mode { background-color: #0A0A0A; color: #F9FAFB; }
-        body.dark-mode .bg-white { background-color: #141414 !important; color: #F9FAFB !important; }
+        body.dark-mode .bg-white:not(.logo-badge) { background-color: #141414 !important; color: #F9FAFB !important; }
         body.dark-mode .bg-\[\#F3F4F6\] { background-color: #1F1F1F !important; color: #F9FAFB !important; }
         body.dark-mode .text-\[\#0A0A0A\] { color: #F9FAFB !important; }
         body.dark-mode .text-neutral-500,
@@ -107,7 +114,7 @@
         body.dark-mode .text-neutral-700 { color: #A3A3A3 !important; }
         body.dark-mode .border-neutral-200,
         body.dark-mode .border-neutral-300 { border-color: #2E2E2E !important; }
-        body.dark-mode .border-\[\#0A0A0A\] { border-color: #FFD600 !important; }
+        body.dark-mode .border-\[\#0A0A0A\]:not(.logo-badge) { border-color: #FFD600 !important; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-track { background: #1F1F1F; }
         body.dark-mode .custom-scroll::-webkit-scrollbar-thumb { background: #FFD600; }
     </style>
@@ -119,7 +126,7 @@
     <header class="bg-[#0A0A0A] text-white sticky top-0 z-40 shadow-xl border-b-2 border-[#FFD600]">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                <div class="logo-badge w-11 h-11 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9" aria-label="LadeStier Logo">
                         <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                         <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -196,7 +203,7 @@
                 <button type="button" data-speed="slow"
                         class="speed-toggle-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 px-2 sm:px-4 rounded-xl border-2 border-neutral-200 bg-[#F3F4F6] hover:border-[#0A0A0A] text-[#0A0A0A] font-display font-bold text-xs sm:text-sm tracking-wider transition active:scale-[0.98]">
                     <i data-lucide="zap" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
-                    <span class="text-center leading-tight">LANGSAM<span class="block sm:inline font-sans font-semibold text-[10px] sm:text-[11px] normal-case tracking-normal opacity-75 sm:ml-1">(≤ 22 kW)</span></span>
+                    <span class="text-center leading-tight">LANGSAM<span class="block sm:inline font-sans font-semibold text-[10px] sm:text-[11px] normal-case tracking-normal opacity-75 sm:ml-1">(≤ 22 kW · 1 km)</span></span>
                 </button>
                 <button type="button" data-speed="fast"
                         class="speed-toggle-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 px-2 sm:px-4 rounded-xl border-2 border-neutral-200 bg-[#F3F4F6] hover:border-[#0A0A0A] text-[#0A0A0A] font-display font-bold text-xs sm:text-sm tracking-wider transition active:scale-[0.98]">
@@ -204,7 +211,7 @@
                         <i data-lucide="zap" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
                         <i data-lucide="zap" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
                     </span>
-                    <span class="text-center leading-tight">SCHNELL<span class="block sm:inline font-sans font-semibold text-[10px] sm:text-[11px] normal-case tracking-normal opacity-75 sm:ml-1">(≥ 100 kW)</span></span>
+                    <span class="text-center leading-tight">SCHNELL<span class="block sm:inline font-sans font-semibold text-[10px] sm:text-[11px] normal-case tracking-normal opacity-75 sm:ml-1">(≥ 100 kW · 10 km)</span></span>
                 </button>
             </div>
         </section>
@@ -237,10 +244,13 @@
             <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
                     <h2 class="font-display text-sm font-bold text-[#0A0A0A] tracking-wider flex items-center gap-1.5">
-                        <i data-lucide="list" class="w-4 h-4 text-[#0A0A0A]"></i>
                         <span id="list-heading">STATIONEN IN DER NÄHE</span>
                     </h2>
                     <div class="flex items-center gap-1.5">
+                        <button id="btn-refresh" type="button" title="Stationen aktualisieren" aria-label="Stationen aktualisieren"
+                                class="px-2 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        </button>
                         <button id="btn-fav-filter" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition flex items-center gap-1">
                             <i data-lucide="heart" class="w-3 h-3 text-[#DC2626]"></i>
                             FAVORITEN <span id="fav-count-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-neutral-200 text-[#0A0A0A] text-[10px]">0</span>
@@ -266,6 +276,7 @@
         <section id="top-recommendation-container"></section>
     </main>
 
+    <!-- MODAL: INFO & PRIORITÄTEN -->
     <div id="info-modal" class="hidden fixed inset-0 z-[1000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('info-modal')">
         <div class="bg-white border-2 border-[#0A0A0A] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
             <div class="bg-[#0A0A0A] text-white p-5 border-b-2 border-[#FFD600] flex items-center justify-between">
@@ -278,24 +289,28 @@
                 </button>
             </div>
             <div class="p-5 flex flex-col gap-4 text-sm">
+                <div class="bg-[#F3F4F6] border border-neutral-300 rounded-xl p-3.5 text-xs text-neutral-700 leading-relaxed">
+                    <div class="font-display font-bold text-[#0A0A0A] tracking-wider mb-1">REINSTECKEN KANN JEDER. KÖNNER WISSEN, WIE MAN’S RICHTIG MACHT.</div>
+                    Ziel von LadeStier ist die richtige Ladereihenfolge, damit Roaming-Aufschläge und unnötige Kosten vermieden werden. Auf der Route gilt maximal <strong>2 km Umweg</strong>.
+                </div>
                 <div>
                     <h4 class="font-display font-bold text-[#0A0A0A] tracking-wider mb-2">DEINE LADEREIHENFOLGE</h4>
                     <ol class="space-y-2 text-xs font-medium">
                         <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800">
                             <span class="w-6 h-6 rounded-full bg-red-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
-                            <div><strong>Wien Energie</strong> (direkt, kein Partner)</div>
+                            <div><strong>Wien Energie</strong> (direkt, kein Partner · Karte: Wien Energie)</div>
                         </li>
                         <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
                             <span class="w-6 h-6 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
-                            <div><strong>SMATRICS</strong> oder <strong>Electra</strong></div>
+                            <div><strong>SMATRICS</strong> (Karte: EnBW) oder <strong>Electra</strong> (Karte: Elektra)</div>
                         </li>
                         <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
                             <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shrink-0">3</span>
-                            <div><strong>Wien Energie Partner</strong> (EVN, Energie Steiermark, Linz AG, Salzburg AG, TIWAG, Kelag, VKW …)</div>
+                            <div><strong>Roaming-Partner</strong> (Wien Energie Roaming: Salzburg AG, Energie AG, IKB, Mer, Shell, LINZ STROM, illwerke vkw, TIWAG, KELAG, EVN, ÖAMTC, IONITY …)</div>
                         </li>
                         <li class="flex items-center gap-2.5 p-2.5 rounded-xl bg-neutral-100 border border-neutral-300 text-neutral-700">
                             <span class="w-6 h-6 rounded-full bg-neutral-600 text-white font-bold flex items-center justify-center shrink-0">4</span>
-                            <div><strong>Sonstige Anbieter</strong></div>
+                            <div><strong>Sonstige Anbieter</strong> (nur wenn im Umkreis keine Prio 1–3 vorhanden)</div>
                         </li>
                     </ol>
                 </div>
@@ -318,6 +333,7 @@
         </div>
     </div>
 
+    <!-- MODAL: API-EINSTELLUNGEN -->
     <div id="api-modal" class="hidden fixed inset-0 z-[1000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('api-modal')">
         <div class="bg-white border-2 border-[#0A0A0A] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
             <div class="bg-[#0A0A0A] text-white p-5 border-b-2 border-[#FFD600] flex items-center justify-between">
@@ -344,22 +360,28 @@
                            class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD600]">
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-200">
-                    <button id="btn-api-reset" type="button" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0A0A0A] font-display font-semibold tracking-wider transition">
-                        STANDARD
+                    <button id="btn-theme-auto" type="button" class="px-3 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0A0A0A] font-display font-semibold tracking-wider transition">
+                        AUTO-THEME
                     </button>
-                    <button id="btn-api-save" type="button" class="px-5 py-2.5 rounded-xl bg-[#0A0A0A] hover:bg-neutral-800 text-[#FFD600] font-display font-bold tracking-wider transition">
-                        SPEICHERN
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-api-reset" type="button" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0A0A0A] font-display font-semibold tracking-wider transition">
+                            STANDARD
+                        </button>
+                        <button id="btn-api-save" type="button" class="px-5 py-2.5 rounded-xl bg-[#0A0A0A] hover:bg-neutral-800 text-[#FFD600] font-display font-bold tracking-wider transition">
+                            SPEICHERN
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- MODAL: APP INSTALLIEREN -->
     <div id="install-modal" class="hidden fixed inset-0 z-[1000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('install-modal')">
         <div class="bg-white border-2 border-[#0A0A0A] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
             <div class="bg-[#0A0A0A] text-white p-5 border-b-2 border-[#FFD600] flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shrink-0">
+                    <div class="logo-badge w-10 h-10 rounded-full bg-white border-2 border-[#0A0A0A] ring-2 ring-[#FFD600] flex items-center justify-center shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-8 h-8">
                             <circle cx="60" cy="60" r="52" fill="none" stroke="#0A0A0A" stroke-width="5"/>
                             <path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/>
@@ -399,6 +421,8 @@
 
     <script>
         const DEFAULT_WORKER_URL = 'https://lladestier-api.fuehrer.workers.dev';
+        const KEY_THEME = 'ladestier_theme_v1';
+        const KEY_THEME_MANUAL = 'ladestier_theme_manual_v1';
 
         (function injectPwaManifest() {
             const iconSvg = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#FFFFFF"/><circle cx="60" cy="60" r="48" fill="none" stroke="#0A0A0A" stroke-width="6"/><path d="M24 41c4 10 11 16 20 17l-2 10c-12-2-20-11-18-27zm72 0c2 16-6 25-18 27l-2-10c9-1 16-7 20-17z" fill="#0A0A0A"/><path d="M40 49l20-6 20 6-6 31-14 14-14-14z" fill="#0A0A0A"/><path d="M66 28L47 64h15l-7 28 20-36H60l6-28z" fill="#FFD600" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round"/></svg>')}`;
@@ -422,12 +446,47 @@
         })();
 
         const PROVIDERS = {
-            wien_energie: { id: 'wien_energie', label: 'Wien Energie', priority: 1, badgeClass: 'bg-red-600 text-white' },
-            smatrics:     { id: 'smatrics',     label: 'SMATRICS',     priority: 2, badgeClass: 'bg-sky-600 text-white' },
-            electra:      { id: 'electra',      label: 'Electra',      priority: 2, badgeClass: 'bg-indigo-600 text-white' },
-            partner:      { id: 'partner',      label: 'WE-Partner',   priority: 3, badgeClass: 'bg-amber-500 text-white' },
-            other:        { id: 'other',        label: 'Sonstiger',    priority: 4, badgeClass: 'bg-neutral-600 text-white' }
+            wien_energie: { id: 'wien_energie', label: 'Wien Energie',    priority: 1, badgeClass: 'bg-red-600 text-white' },
+            smatrics:     { id: 'smatrics',     label: 'SMATRICS',        priority: 2, badgeClass: 'bg-sky-600 text-white' },
+            electra:      { id: 'electra',      label: 'Electra',         priority: 2, badgeClass: 'bg-indigo-600 text-white' },
+            roaming:      { id: 'roaming',      label: 'Roaming-Partner', priority: 3, badgeClass: 'bg-amber-500 text-white' },
+            other:        { id: 'other',        label: 'Sonstiger',       priority: 4, badgeClass: 'bg-neutral-600 text-white' }
         };
+
+        const ROAMING_PARTNERS = [
+            'be solution',
+            'salzburg ag',
+            'energie ag',
+            'energie ag oö',
+            'innsbrucker kommunalbetriebe',
+            'ikb',
+            'mer austria',
+            'shell austria',
+            'shell recharge',
+            'tulln energie',
+            'energie steiermark',
+            'energie graz',
+            'linz strom',
+            'linz ag',
+            'illwerke vkw',
+            'illwerke',
+            'vkw',
+            'stromquelle energietechnik',
+            'tiwag',
+            'tinext',
+            'omv downstream',
+            'omv',
+            'kelag',
+            'swarco traffic',
+            'evn energieservices',
+            'evn',
+            'öamtc',
+            'enio',
+            'da emobil',
+            'ionity',
+            'pfalzwerke',
+            'energie burgenland'
+        ];
 
         const FALLBACK_STATIONS = [
             { id: 'fb_1',  name: 'Tanke Wien Energie – Rathausplatz',      address: 'Rathausplatz 1, 1010 Wien',            lat: 48.2108, lng: 16.3574, provider: 'wien_energie', powerKw: 11,  type: 'AC',  total: 4, free: 2 },
@@ -446,6 +505,18 @@
         const loadJson = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch { return f; } };
         const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+        function getSystemTheme() {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        function getInitialTheme() {
+            try {
+                const manual = localStorage.getItem(KEY_THEME_MANUAL) === '1';
+                const saved = localStorage.getItem(KEY_THEME);
+                if (manual && (saved === 'dark' || saved === 'light')) return saved;
+            } catch {}
+            return getSystemTheme();
+        }
+
         const state = {
             userLat: 48.2082,
             userLng: 16.3738,
@@ -463,7 +534,7 @@
             favorites: loadJson(KEY_FAVS, []),
             userStatus: loadJson(KEY_STATUS, {}),
             apiConfig: loadJson(KEY_API, { econtrolKey: '', gmapsKey: '', ocmKey: '', proxyUrl: DEFAULT_WORKER_URL }),
-            theme: localStorage.getItem('ladestier_theme_v1') || 'light',
+            theme: getInitialTheme(),
             recommendedId: null,
             deferredPrompt: null,
             map: null,
@@ -486,20 +557,22 @@
                 .replaceAll("'", '&#39;');
         }
 
-        function classifyProvider(operator = '', brand = '', name = '') {
-            const text = `${operator} ${brand} ${name}`.toLowerCase();
-            const isWE = text.includes('wien energie') || text.includes('tanke wien');
-            const isPartnerHint = text.includes('partner') || text.includes('roaming') || text.includes('verbund');
-            if (isWE && !isPartnerHint) return 'wien_energie';
+        function classifyProvider(operator = '', brand = '', name = '', operatorId = '') {
+            const text = `${operator} ${brand} ${name} ${operatorId}`.toLowerCase();
+            const isPartnerHint = text.includes('partner') || text.includes('roaming');
+            if ((text.includes('wien energie') || text.includes('tanke wien') || text.includes('ella')) && !isPartnerHint) {
+                return 'wien_energie';
+            }
             if (text.includes('electra')) return 'electra';
             if (text.includes('smatrics')) return 'smatrics';
-            const partners = [
-                'evn', 'energie steiermark', 'energie ag', 'salzburg ag', 'tiwag',
-                'kelag', 'illwerke', 'vkw', 'linz ag', 'ikb', 'energie burgenland',
-                'graz energie', 'e-werk', 'apcoa', 'verbund', 'wien energie partner'
-            ];
-            if (partners.some(p => text.includes(p)) || isWE) return 'partner';
+            if (ROAMING_PARTNERS.some(p => text.includes(p))) return 'roaming';
             return 'other';
+        }
+
+        function getEffectiveRadiusKm() {
+            if (state.speedFilter === 'slow') return 1;
+            if (state.speedFilter === 'fast') return 10;
+            return state.radiusKm || 10;
         }
 
         function estimateFree(idStr, total) {
@@ -598,6 +671,7 @@
                     const total = Math.max(1, Number(s.total) || 2);
                     const id = String(s.id ?? `ec_${i}`);
                     const op = s.operator || '';
+                    const opId = s.operatorId || '';
                     const name = s.name || 'Ladestation';
                     return {
                         id,
@@ -605,7 +679,7 @@
                         address: s.address || 'Österreich',
                         lat: sLat,
                         lng: sLng,
-                        provider: classifyProvider(op, '', name),
+                        provider: classifyProvider(op, '', name, opId),
                         powerKw,
                         type: powerKw >= 100 ? 'HPC' : (powerKw >= 50 ? 'DC' : 'AC'),
                         total,
@@ -652,7 +726,7 @@
 
             let searchLat = state.userLat;
             let searchLng = state.userLng;
-            let searchRadiusKm = state.radiusKm;
+            let searchRadiusKm = getEffectiveRadiusKm();
             if (state.destLat !== null && state.destLng !== null) {
                 searchLat = (state.userLat + state.destLat) / 2;
                 searchLng = (state.userLng + state.destLng) / 2;
@@ -791,27 +865,38 @@
 
         function processStations() {
             const hasRoute = state.routeCoords.length > 0;
-            let list = state.stations.map(s => {
-                const vis = getStatusVisual(s);
-                const detour = hasRoute ? minDistanceToRouteKm(s.lat, s.lng) : null;
-                return {
-                    ...s,
-                    distance: calculateDistanceKm(state.userLat, state.userLng, s.lat, s.lng),
-                    detourKm: detour,
-                    priority: PROVIDERS[s.provider].priority,
-                    providerInfo: PROVIDERS[s.provider],
-                    isFav: state.favorites.includes(s.id),
-                    vis
-                };
-            });
+            const radiusKm = getEffectiveRadiusKm();
 
-            if (hasRoute) list = list.filter(s => s.detourKm !== null && s.detourKm <= 8);
+            let list = state.stations
+                .map(s => {
+                    const vis = getStatusVisual(s);
+                    const detour = hasRoute ? minDistanceToRouteKm(s.lat, s.lng) : null;
+                    const distance = calculateDistanceKm(state.userLat, state.userLng, s.lat, s.lng);
+                    const providerInfo = PROVIDERS[s.provider] || PROVIDERS.other;
+                    return {
+                        ...s,
+                        distance,
+                        detourKm: detour,
+                        priority: providerInfo.priority,
+                        providerInfo,
+                        isFav: state.favorites.includes(s.id),
+                        vis
+                    };
+                })
+                .filter(s => {
+                    if (state.speedFilter === 'slow') return s.powerKw <= 22;
+                    if (state.speedFilter === 'fast') return s.powerKw >= 100;
+                    return true;
+                })
+                .filter(s => {
+                    if (hasRoute) return s.detourKm !== null && s.detourKm <= 2;
+                    return s.distance <= radiusKm;
+                });
 
-            list = list.filter(s => {
-                if (state.speedFilter === 'slow') return s.powerKw <= 22;
-                if (state.speedFilter === 'fast') return s.powerKw >= 100;
-                return true;
-            });
+            const hasPrio1to3 = list.some(s => s.priority <= 3);
+            if (hasPrio1to3) {
+                list = list.filter(s => s.priority <= 3);
+            }
 
             list.sort((a, b) => {
                 if (a.vis.blocked !== b.vis.blocked) return a.vis.blocked ? 1 : -1;
@@ -851,7 +936,7 @@
         function applyTheme(mode) {
             state.theme = mode === 'dark' ? 'dark' : 'light';
             document.body.classList.toggle('dark-mode', state.theme === 'dark');
-            try { localStorage.setItem('ladestier_theme_v1', state.theme); } catch {}
+            try { localStorage.setItem(KEY_THEME, state.theme); } catch {}
             const icon = document.getElementById('theme-icon');
             if (icon) icon.setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
             lucide.createIcons();
@@ -890,14 +975,18 @@
             const chevron = document.getElementById('fav-chevron');
             if (badge) badge.textContent = String(state.favorites.length);
             if (!strip || !chips) return;
+
+            if (!state.favorites.length) {
+                strip.classList.add('hidden');
+                chips.innerHTML = '';
+                return;
+            }
+
             strip.classList.remove('hidden');
             if (chevron) chevron.setAttribute('data-lucide', state.favCollapsed ? 'chevron-down' : 'chevron-up');
             if (state.favCollapsed) { chips.classList.add('hidden'); return; }
             chips.classList.remove('hidden');
-            if (!state.favorites.length) {
-                chips.innerHTML = `<span class="text-[11px] text-neutral-500 italic">Wähle deine erste Favoriten Ladesäule</span>`;
-                return;
-            }
+
             const favItems = state.favorites.map(id => {
                 const found = state.stations.find(s => s.id === id) || FALLBACK_STATIONS.find(s => s.id === id);
                 return found ? { id, name: found.name } : { id, name: id };
@@ -1085,8 +1174,32 @@
 
             applyTheme(state.theme);
             document.getElementById('btn-theme').addEventListener('click', () => {
-                applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                const next = state.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem(KEY_THEME_MANUAL, '1'); } catch {}
+                applyTheme(next);
             });
+            document.getElementById('btn-theme-auto').addEventListener('click', () => {
+                try { localStorage.removeItem(KEY_THEME_MANUAL); } catch {}
+                applyTheme(getSystemTheme());
+                closeModal('api-modal');
+                showToast('Theme folgt wieder dem System.', 'info');
+            });
+
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onSystemThemeChange = (e) => {
+                    const manual = localStorage.getItem(KEY_THEME_MANUAL) === '1';
+                    if (!manual) applyTheme(e.matches ? 'dark' : 'light');
+                };
+                if (mq.addEventListener) mq.addEventListener('change', onSystemThemeChange);
+                else if (mq.addListener) mq.addListener(onSystemThemeChange);
+            }
+
+            document.getElementById('btn-refresh').addEventListener('click', () => {
+                fetchChargingStations(true);
+                showToast('Stationen werden aktualisiert...', 'info');
+            });
+
             document.getElementById('btn-fav-show-all').addEventListener('click', () => {
                 state.onlyFavorites = false;
                 const btn = document.getElementById('btn-fav-filter');
@@ -1178,6 +1291,7 @@
                     btn.className = 'speed-toggle-btn active flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 px-2 sm:px-4 rounded-xl border-2 border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] font-display font-bold text-xs sm:text-sm tracking-wider transition active:scale-[0.98] shadow-sm';
                     state.speedFilter = btn.dataset.speed;
                     renderAll();
+                    fetchChargingStations(true);
                 });
             });
 

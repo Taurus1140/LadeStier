@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-13-dark-mode">
+<style id="ladestier-v1-14-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -1101,9 +1101,34 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             let searchLng = state.userLng;
             let searchRadiusKm = getEffectiveRadiusKm();
             if (state.destLat !== null && state.destLng !== null) {
-                searchLat = state.userLat;
-                searchLng = state.userLng;
-                searchRadiusKm = 25;
+                const scope = state.routeScope || 'route';
+                if (scope === 'dest') {
+                    searchLat = state.destLat;
+                    searchLng = state.destLng;
+                    searchRadiusKm = 25;
+                } else if (scope === 'origin') {
+                    searchLat = state.userLat;
+                    searchLng = state.userLng;
+                    searchRadiusKm = 25;
+                } else {
+                    const targetKm = (typeof getTargetSearchDistanceKm === 'function') ? getTargetSearchDistanceKm() : null;
+                    if (targetKm !== null && Array.isArray(state.routeCoords) && state.routeCoords.length > 1) {
+                        let acc = 0;
+                        let pt = [state.userLat, state.userLng];
+                        for (let i = 1; i < state.routeCoords.length; i++) {
+                            const seg = calculateDistanceKm(state.routeCoords[i-1][0], state.routeCoords[i-1][1], state.routeCoords[i][0], state.routeCoords[i][1]);
+                            acc += seg;
+                            if (acc >= targetKm) { pt = state.routeCoords[i]; break; }
+                        }
+                        searchLat = pt[0];
+                        searchLng = pt[1];
+                        searchRadiusKm = 25;
+                    } else {
+                        searchLat = state.userLat;
+                        searchLng = state.userLng;
+                        searchRadiusKm = 25;
+                    }
+                }
             }
 
             const cacheKey = getStationCacheKey(searchLat, searchLng, searchRadiusKm);
@@ -1444,22 +1469,21 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 .filter(s => {
                     if (hasRoute) {
                         const scope = state.routeScope || 'route';
+                        const nearRoute = s.detourKm !== null && s.detourKm <= 10;
+                        const towardsDest = isTowardsDestination(s.lat, s.lng);
                         if (scope === 'dest') {
                             const dDest = calculateDistanceKm(s.lat, s.lng, state.destLat, state.destLng);
-                            return dDest <= Math.max(10, radiusKm);
+                            return dDest <= 25 && nearRoute && towardsDest;
                         }
                         if (scope === 'origin') {
                             return s.distance <= Math.max(10, radiusKm);
                         }
-                        const nearRoute = s.detourKm !== null && s.detourKm <= 2;
-                        const towardsDest = isTowardsDestination(s.lat, s.lng);
                         const targetKm = getTargetSearchDistanceKm();
                         if (targetKm !== null) {
-                            const windowKm = 25;
-                            return nearRoute && towardsDest && Math.abs(s.distance - targetKm) <= windowKm;
+                            const dTarget = calculateDistanceKm(s.lat, s.lng, state.userLat, state.userLng);
+                            return nearRoute && towardsDest && Math.abs(dTarget - targetKm) <= 45;
                         }
-                        const withinRadius = s.distance <= Math.max(30, radiusKm);
-                        return nearRoute && towardsDest && withinRadius;
+                        return nearRoute && towardsDest;
                     }
                     return s.distance <= radiusKm;
                 });
@@ -1480,15 +1504,23 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             list.sort((a, b) => {
                 if (a.vis.blocked !== b.vis.blocked) return a.vis.blocked ? 1 : -1;
                 if (hasRoute) {
-                    const aNear30 = a.distance <= 30 ? 0 : 1;
-                    const bNear30 = b.distance <= 30 ? 0 : 1;
-                    if (aNear30 !== bNear30) return aNear30 - bNear30;
-                    if (a.distance <= 30 && b.distance <= 30) {
+                    const scope = state.routeScope || 'route';
+                    if (scope === 'dest') {
                         if (a.priority !== b.priority) return a.priority - b.priority;
-                        return a.distance - b.distance;
+                        const da = calculateDistanceKm(a.lat, a.lng, state.destLat, state.destLng);
+                        const db = calculateDistanceKm(b.lat, b.lng, state.destLat, state.destLng);
+                        return da - db;
                     }
-                    if (a.priority !== b.priority) return a.priority - b.priority;
-                    return a.distance - b.distance;
+                    if (scope === 'route') {
+                        const targetKm = getTargetSearchDistanceKm();
+                        if (targetKm !== null) {
+                            const diffA = Math.abs(a.distance - targetKm);
+                            const diffB = Math.abs(b.distance - targetKm);
+                            if (Math.abs(diffA - diffB) > 15) return diffA - diffB;
+                        }
+                        if (a.priority !== b.priority) return a.priority - b.priority;
+                        return (a.detourKm ?? 99) - (b.detourKm ?? 99);
+                    }
                 }
                 if (a.priority !== b.priority) return a.priority - b.priority;
                 return a.distance - b.distance;
@@ -2382,10 +2414,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-13-toast');
+        let el = document.getElementById('ladestier-v1-14-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-13-toast';
+            el.id = 'ladestier-v1-14-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2526,7 +2558,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.13
+        LadeStier · Version V1.14
     </footer>
 
 
@@ -2557,7 +2589,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-13-guard">
+<script id="ladestier-v1-14-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2572,7 +2604,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.13';
+    footer.textContent = 'LadeStier · Version V1.14';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);

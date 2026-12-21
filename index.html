@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-10-dark-mode">
+<style id="ladestier-v1-11-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -912,7 +912,17 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
         }
 
-        function minDistanceToRouteKm(lat, lng) {
+        
+            function isTowardsDestination(lat, lng) {
+                if (state.destLat === null || state.destLng === null) return true;
+                const distToDestFromStart = calculateDistanceKm(state.userLat, state.userLng, state.destLat, state.destLng);
+                const distFromStartToStation = calculateDistanceKm(state.userLat, state.userLng, lat, lng);
+                const distFromStationToDest = calculateDistanceKm(lat, lng, state.destLat, state.destLng);
+                // Station must be closer to destination than start (with tiny 0.5 km tolerance) and not past the destination
+                return distFromStationToDest <= (distToDestFromStart + 0.5) && distFromStartToStation <= (distToDestFromStart + 2.0);
+            }
+
+            function minDistanceToRouteKm(lat, lng) {
             if (!state.routeCoords.length) return null;
             let minD = Infinity;
             const step = Math.max(1, Math.floor(state.routeCoords.length / 80));
@@ -1379,15 +1389,24 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 })
                 .filter(s => {
                     if (hasRoute) {
-                        const nearRoute = s.detourKm !== null && s.detourKm <= 10;
-                        const withinCorridor = s.distance <= Math.max(30, state.routeDistanceKm + 15);
-                        return nearRoute && withinCorridor;
+                        const nearRoute = s.detourKm !== null && s.detourKm <= 2;
+                        const towardsDest = isTowardsDestination(s.lat, s.lng);
+                        const withinRadius = s.distance <= Math.max(30, radiusKm);
+                        return nearRoute && towardsDest && withinRadius;
                     }
                     return s.distance <= radiusKm;
                 });
 
+            const radiusStations = state.stations
+                .map(s => ({
+                    ...s,
+                    distance: calculateDistanceKm(state.userLat, state.userLng, s.lat, s.lng),
+                    priority: (PROVIDERS[s.provider] || PROVIDERS.other).priority
+                }))
+                .filter(s => s.distance <= Math.max(30, radiusKm));
+            const hasPrio1to3InRadius = radiusStations.some(s => s.priority <= 3);
             const hasPrio1to3 = list.some(s => s.priority <= 3);
-            if (hasPrio1to3) {
+            if (hasPrio1to3 && hasPrio1to3InRadius) {
                 list = list.filter(s => s.priority <= 3);
             }
 
@@ -1797,6 +1816,35 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 showToast('Auf Standard zurückgesetzt.', 'info');
                 fetchChargingStations(true);
             });
+
+            
+            const startPointInput = document.getElementById('start-point-input');
+            if (startPointInput) {
+                const applyStartAddress = async () => {
+                    const raw = startPointInput.value.trim();
+                    if (!raw || raw.toLowerCase().includes('gps') || raw.toLowerCase() === 'aktueller standort') return;
+                    if (startPointInput.dataset.lastGeocoded === raw) return;
+                    const place = await geocodeAustria(raw);
+                    if (!place) {
+                        showToast('Startadresse nicht gefunden.', 'warning');
+                        return;
+                    }
+                    startPointInput.dataset.lastGeocoded = raw;
+                    state.userLat = place.lat;
+                    state.userLng = place.lng;
+                    state.locationLabel = place.label;
+                    updateUserMarker(true);
+                    if (state.destLat !== null) calculateRoute();
+                    else fetchChargingStations(true);
+                };
+                startPointInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyStartAddress();
+                    }
+                });
+                startPointInput.addEventListener('change', applyStartAddress);
+            }
 
             (document.getElementById('start-form') || { addEventListener: function() {} }).addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -2256,10 +2304,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-10-toast');
+        let el = document.getElementById('ladestier-v1-11-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-10-toast';
+            el.id = 'ladestier-v1-11-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2400,7 +2448,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.10
+        LadeStier · Version V1.11
     </footer>
 
 
@@ -2431,7 +2479,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-10-guard">
+<script id="ladestier-v1-11-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2446,7 +2494,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.10';
+    footer.textContent = 'LadeStier · Version V1.11';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);

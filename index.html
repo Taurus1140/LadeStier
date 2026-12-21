@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-2-dark-mode">
+<style id="ladestier-v1-4-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -534,17 +534,15 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                         </div>
                     </div>
                     <div id="map" class="w-full h-[350px] sm:h-[440px] lg:h-[610px] bg-neutral-200 relative">
+                        <button id="btn-map-locate" type="button" title="Standort ermitteln" aria-label="Standort ermitteln" class="absolute bottom-4 right-3 z-[450] w-10 h-10 rounded-xl bg-white text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-lg hover:bg-[#FFD600] transition flex items-center justify-center">
+                                <i data-lucide="locate-fixed" class="w-5 h-5"></i>
+                            </button>
                         <div id="map-loader" class="hidden absolute inset-0 z-[500] bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
                             <div class="bg-white border-2 border-[#0A0A0A] rounded-xl px-5 py-3 shadow-xl flex items-center gap-3 text-sm font-display font-bold tracking-wider text-[#0A0A0A]">
                                 <i data-lucide="loader-2" class="w-5 h-5 text-[#0A0A0A] animate-spin"></i>
                                 <span>LADE STATIONEN...</span>
                             </div>
-                    <button id="btn-map-locate" type="button" title="Standort ermitteln" aria-label="Standort ermitteln"
-                            class="absolute bottom-4 right-3 z-[450] w-10 h-10 rounded-xl bg-white text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-lg hover:bg-[#FFD600] transition flex items-center justify-center">
-                        <i data-lucide="locate-fixed" class="w-5 h-5"></i>
-                    </button>
-
-                        </div>
+</div>
                     </div>
                 </div>
             </div>
@@ -1164,7 +1162,13 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             fetchChargingStations(true);
         }
 
-        function getFeeWarningBadge(_provider) {
+        
+            function isGarageStation(s) {
+                const txt = `${s.name || ''} ${s.address || ''} ${s.rawOperator || ''}`.toLowerCase();
+                return /(garage|tiefgarage|parkhaus|wipark|apcoa|contipark|q-park|best in parking|parkdeck|parking)/.test(txt);
+            }
+
+            function getFeeWarningBadge(_provider) {
             // Nur anzeigen, wenn verifizierte Tarif-/Blockiergebühr-Daten (z. B. Blockiergebühr nach X Min.) vorliegen.
             return '';
         }
@@ -1489,7 +1493,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                                 </span>
                                 <span class="px-2.5 py-1 rounded ${top.vis.blocked ? 'bg-[#DC2626]' : 'bg-[#16A34A]'} text-white text-xs font-bold">${escapeHtml(top.vis.label)}</span>
                                 <span class="px-2.5 py-1 rounded bg-[#1F1F1F] border border-neutral-700 text-neutral-200 text-xs font-semibold">${escapeHtml(p.label)}</span>
-                                <span class="px-2.5 py-1 rounded bg-[#FFD600]/15 border border-[#FFD600]/50 text-[#FFD600] text-xs font-semibold">${escapeHtml(getRecommendedCardLabel(top.provider))}</span>
+                                <span class="px-2.5 py-1 rounded bg-[#FFD600]/15 border border-[#FFD600]/50 text-[#FFD600] text-xs font-semibold">${escapeHtml(getRecommendedCardLabel(top.provider))}</span>${isGarageStation(top) ? `<span class="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-semibold">🅿️ Garage</span>` : ''}
                             </div>
                             <div>
                                 <h2 class="font-display text-xl sm:text-3xl font-bold tracking-wide leading-snug text-white">${escapeHtml(top.name)}</h2>
@@ -1564,7 +1568,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                                     ${isRec ? `<span class="px-2 py-0.5 rounded bg-neutral-200 text-[#0A0A0A] font-display text-[10px] font-bold tracking-wider">★ EMPFEHLUNG</span>` : ''}
                                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.badgeClass}">${escapeHtml(p.label)}</span>
                                     <span class="text-[10px] font-semibold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${escapeHtml(cardHint)}</span>
-                                    <span class="text-[10px] font-bold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${s.powerKw} kW ${escapeHtml(s.type)}</span>
+                                    <span class="text-[10px] font-bold bg-[#F3F4F6] text-[#0A0A0A] border border-neutral-300 px-2 py-0.5 rounded">${s.powerKw} kW ${escapeHtml(s.type)}</span>${isGarageStation(s) ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">🅿️ Garage</span>` : ''}
                                 </div>
                                 <button onclick="toggleFavorite('${escapeHtml(s.id)}', event)" class="p-1 rounded-lg hover:bg-neutral-100 transition shrink-0">
                                     <i data-lucide="heart" class="w-4 h-4 ${s.isFav ? 'text-[#DC2626] fill-[#DC2626]' : 'text-neutral-300'}"></i>
@@ -1796,6 +1800,9 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             });
 
             const _bgps = document.getElementById('btn-gps'); if (_bgps) _bgps.addEventListener('click', () => requestGeolocation(true));
+                const _mapLocate = document.getElementById('btn-map-locate');
+                if (_mapLocate) _mapLocate.addEventListener('click', (e) => { e.stopPropagation(); requestGeolocation(true); });
+
             document.getElementById('btn-clear-route').addEventListener('click', clearRoute);
 
             document.getElementById('btn-fav-filter').addEventListener('click', (e) => {
@@ -2215,10 +2222,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-2-toast');
+        let el = document.getElementById('ladestier-v1-4-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-2-toast';
+            el.id = 'ladestier-v1-4-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2359,7 +2366,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.2
+        LadeStier · Version V1.4
     </footer>
 
 
@@ -2390,7 +2397,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-2-guard">
+<script id="ladestier-v1-4-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2405,7 +2412,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.2';
+    footer.textContent = 'LadeStier · Version V1.4';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);

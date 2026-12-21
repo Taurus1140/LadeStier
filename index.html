@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-15-dark-mode">
+<style id="ladestier-v1-16-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -2207,25 +2207,38 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                         savePresets(p);
                     }
                 }
-                const hasDest = destInput && destInput.value.trim().length > 0;
-                if (hasDest && startInput) {
-                    routeModeActive = true;
-                    startInput.value = preset.address;
-                    syncStartRowVisibility();
-                }
-                if (coords) {
-                    if (typeof state !== 'undefined' && state) {
-                        state.userLat = coords.lat;
-                        state.userLng = coords.lng;
+
+                if (destInput) destInput.value = preset.address;
+                routeModeActive = true;
+                try { sessionStorage.setItem('ladestier_route_active', '1'); } catch {}
+
+                if (typeof state !== 'undefined' && state && coords) {
+                    state.destLat = coords.lat;
+                    state.destLng = coords.lng;
+                    state.destLabel = preset.address;
+                    if (startInput && !startInput.value.trim()) {
+                        startInput.value = 'Aktueller Standort (GPS)';
                     }
-                    if (typeof map !== 'undefined' && map && typeof map.setView === 'function') {
+                    syncStartRowVisibility();
+                    if (typeof calculateRoute === 'function') {
+                        calculateRoute();
+                    } else if (typeof drawRouteOnMap === 'function') {
+                        drawRouteOnMap();
+                    }
+                } else {
+                    if (startInput && !startInput.value.trim()) {
+                        startInput.value = 'Aktueller Standort (GPS)';
+                    }
+                    syncStartRowVisibility();
+                    if (coords && typeof map !== 'undefined' && map && typeof map.setView === 'function') {
                         map.setView([coords.lat, coords.lng], 13);
                     }
                     fixMapLayout();
                     if (typeof renderAll === 'function') renderAll();
                 }
+
                 if (typeof showToast === 'function') {
-                    showToast((kind === 'home' ? 'Zuhause: ' : 'Arbeit: ') + preset.address, 'info');
+                    showToast('Route nach ' + (kind === 'home' ? 'Zuhause' : 'Arbeit') + ': ' + preset.address, 'info');
                 }
             }
 
@@ -2439,10 +2452,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-15-toast');
+        let el = document.getElementById('ladestier-v1-16-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-15-toast';
+            el.id = 'ladestier-v1-16-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2583,7 +2596,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.15
+        LadeStier · Version V1.16
     </footer>
 
 
@@ -2614,7 +2627,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-15-guard">
+<script id="ladestier-v1-16-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2629,7 +2642,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.15';
+    footer.textContent = 'LadeStier · Version V1.16';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);

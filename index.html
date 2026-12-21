@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-9-dark-mode">
+<style id="ladestier-v1-10-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -1053,9 +1053,9 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             let searchLng = state.userLng;
             let searchRadiusKm = getEffectiveRadiusKm();
             if (state.destLat !== null && state.destLng !== null) {
-                searchLat = (state.userLat + state.destLat) / 2;
-                searchLng = (state.userLng + state.destLng) / 2;
-                searchRadiusKm = Math.min(25, Math.max(10, Math.ceil(state.routeDistanceKm / 2) + 5));
+                searchLat = state.userLat;
+                searchLng = state.userLng;
+                searchRadiusKm = 25;
             }
 
             const cacheKey = getStationCacheKey(searchLat, searchLng, searchRadiusKm);
@@ -1378,7 +1378,11 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                     return true;
                 })
                 .filter(s => {
-                    if (hasRoute) return s.detourKm !== null && s.detourKm <= 2;
+                    if (hasRoute) {
+                        const nearRoute = s.detourKm !== null && s.detourKm <= 10;
+                        const withinCorridor = s.distance <= Math.max(30, state.routeDistanceKm + 15);
+                        return nearRoute && withinCorridor;
+                    }
                     return s.distance <= radiusKm;
                 });
 
@@ -1389,8 +1393,18 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
             list.sort((a, b) => {
                 if (a.vis.blocked !== b.vis.blocked) return a.vis.blocked ? 1 : -1;
+                if (hasRoute) {
+                    const aNear30 = a.distance <= 30 ? 0 : 1;
+                    const bNear30 = b.distance <= 30 ? 0 : 1;
+                    if (aNear30 !== bNear30) return aNear30 - bNear30;
+                    if (a.distance <= 30 && b.distance <= 30) {
+                        if (a.priority !== b.priority) return a.priority - b.priority;
+                        return a.distance - b.distance;
+                    }
+                    if (a.priority !== b.priority) return a.priority - b.priority;
+                    return a.distance - b.distance;
+                }
                 if (a.priority !== b.priority) return a.priority - b.priority;
-                if (hasRoute) return (a.detourKm ?? 99) - (b.detourKm ?? 99);
                 return a.distance - b.distance;
             });
 
@@ -1900,9 +1914,9 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
             function syncStartRowVisibility() {
                 if (!startRow || !destInput) return;
-                const hasDest = destInput.value.trim().length > 0;
+                const hasDest = destInput.value.trim().length > 0 || (typeof state !== 'undefined' && state && state.destLat !== null);
                 if (!hasDest) routeModeActive = false;
-                const show = routeModeActive && hasDest;
+                const show = routeModeActive || (typeof state !== 'undefined' && state && state.destLat !== null);
                 startRow.classList.toggle('hidden', !show);
                 if (show && startInput && !startInput.value.trim()) {
                     startInput.value = 'Aktueller Standort (GPS)';
@@ -2032,7 +2046,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 }
             }
 
-            function activateRouteStartRow() {
+            function activateRouteStartRow() { routeModeActive = true; if (startRow) startRow.classList.remove('hidden');
                 if (!destInput || !startRow) return;
                 if (destInput.value.trim().length > 0) {
                     routeModeActive = true;
@@ -2075,24 +2089,23 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 });
             }
             if (btnStartGps) {
-            btnStartGps.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const p = loadPresets();
-                p.active = null;
-                savePresets(p);
-                refreshButtons();
-                if (startInput) {
-                    delete startInput.dataset.gpsCleared;
-                    startInput.value = 'Aktueller Standort (GPS)';
-                }
-                if (typeof requestGeolocation === 'function') {
-                    requestGeolocation(true);
-                } else if (typeof triggerRealGps === 'function') {
-                    triggerRealGps('Start: Aktueller Standort (GPS)');
-                }
-            });
-        });
+                btnStartGps.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const p = loadPresets();
+                    p.active = null;
+                    savePresets(p);
+                    refreshButtons();
+                    if (startInput) {
+                        delete startInput.dataset.gpsCleared;
+                        startInput.value = 'Aktueller Standort (GPS)';
+                    }
+                    if (typeof requestGeolocation === 'function') {
+                        requestGeolocation(true);
+                    } else if (typeof triggerRealGps === 'function') {
+                        triggerRealGps('Start: Aktueller Standort (GPS)');
+                    }
+                });
             }
             document.addEventListener('click', (ev) => {
                 const target = ev.target && ev.target.closest ? ev.target.closest('[id*="locate"],[data-action*="locate"],#btn-locate') : null;
@@ -2243,10 +2256,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-9-toast');
+        let el = document.getElementById('ladestier-v1-10-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-9-toast';
+            el.id = 'ladestier-v1-10-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2387,7 +2400,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.9
+        LadeStier · Version V1.10
     </footer>
 
 
@@ -2418,7 +2431,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-9-guard">
+<script id="ladestier-v1-10-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2433,7 +2446,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.9';
+    footer.textContent = 'LadeStier · Version V1.10';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);

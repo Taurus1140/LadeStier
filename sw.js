@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ladestier-v1-11';
+const CACHE_NAME = 'ladestier-v1-13';
 const SHELL_ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {

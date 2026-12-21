@@ -244,7 +244,7 @@ html.dark #ladestier-version-footer, body.dark #ladestier-version-footer {
 
 
 
-<style id="ladestier-v1-11-dark-mode">
+<style id="ladestier-v1-13-dark-mode">
 /* LadeStier v62: Echter, kontrastreicher Dark Mode ohne "schwarz auf schwarz" */
 html.dark, html.dark body, body.dark-mode {
     background-color: #0A0A0A !important;
@@ -444,6 +444,19 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                     ROUTE
                 </button>
             </form>
+            <div id="route-scope-row" class="hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-display font-bold tracking-wider uppercase text-neutral-600 mr-1">Säulen:</span>
+                <button type="button" data-route-scope="dest" class="route-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition">Am Ziel</button>
+                <button type="button" data-route-scope="route" class="route-scope-btn active px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border-2 border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] transition">Auf der Route</button>
+                <button type="button" data-route-scope="origin" class="route-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition">Am Standort</button>
+                <div id="route-range-box" class="flex items-center gap-1.5 ml-auto bg-[#F3F4F6] border border-neutral-300 rounded-lg px-2 py-0.5">
+                    <label for="route-range-input" class="text-[10px] font-bold text-neutral-700 whitespace-nowrap">Restreichweite (km):</label>
+                    <input id="route-range-input" type="number" min="35" max="800" step="5" placeholder="z. B. 120" class="w-16 bg-transparent text-[11px] font-bold text-[#0A0A0A] focus:outline-none">
+                    <span class="text-[10px] text-neutral-500 whitespace-nowrap">(~30 km Puffer)</span>
+                </div>
+
+            </div>
+
 <!-- Eigene Zeile unterhalb Route/Ziel: Zuhause & Arbeit + Bearbeiten (localStorage) -->
             <div id="preset-shortcuts-row" class="mt-2 flex items-center gap-2">
                 <button type="button" id="btn-preset-home"
@@ -846,6 +859,8 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             routeDistanceKm: 0,
             radiusKm: 10,
             speedFilter: 'all',
+                routeScope: 'route', // 'route' | 'dest' | 'origin'
+                remainingRangeKm: null,
             onlyFavorites: false,
             onlyFree: false,
             poiFilter: 'all', // 'all' | 'wc' | 'food'
@@ -892,7 +907,30 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             return 'other';
         }
 
-        function getEffectiveRadiusKm() {
+        
+            function syncRouteScopeUi() {
+                const row = document.getElementById('route-scope-row');
+                const hasRoute = state.destLat !== null && state.destLng !== null;
+                if (row) row.classList.toggle('hidden', !hasRoute);
+                const rangeBox = document.getElementById('route-range-box');
+                if (rangeBox) rangeBox.classList.toggle('hidden', !hasRoute || (state.routeScope || 'route') !== 'route');
+                document.querySelectorAll('.route-scope-btn').forEach(btn => {
+                    const active = (btn.dataset.routeScope || 'route') === (state.routeScope || 'route');
+                    btn.className = active
+                        ? 'route-scope-btn active px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border-2 border-[#0A0A0A] bg-[#FFD600] text-[#0A0A0A] transition'
+                        : 'route-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-display font-bold tracking-wider border border-neutral-300 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] transition';
+                });
+            }
+
+            
+            function getTargetSearchDistanceKm() {
+                const rem = Number(state.remainingRangeKm);
+                if (!Number.isFinite(rem) || rem <= 0) return null;
+                // Reserve ~30 km buffer at the charger
+                return Math.max(5, rem - 30);
+            }
+
+            function getEffectiveRadiusKm() {
             if (state.speedFilter === 'slow') return 1;
             if (state.speedFilter === 'fast') return 10;
             return state.radiusKm || 10;
@@ -1131,6 +1169,20 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 state.routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
                 state.routeDistanceKm = route.distance / 1000;
                 drawRouteOnMap();
+                
+            const routeRangeInput = document.getElementById('route-range-input');
+            if (routeRangeInput) {
+                const onRangeChange = () => {
+                    const val = parseFloat(routeRangeInput.value);
+                    state.remainingRangeKm = (Number.isFinite(val) && val > 0) ? val : null;
+                    renderAll();
+                    if (state.destLat !== null) fetchChargingStations(true);
+                };
+                routeRangeInput.addEventListener('change', onRangeChange);
+                routeRangeInput.addEventListener('input', onRangeChange);
+            }
+
+            syncRouteScopeUi();
                 document.getElementById('btn-clear-route').classList.remove('hidden');
                 document.getElementById('list-heading').textContent = `SÄULEN AUF DER ROUTE (${state.routeDistanceKm.toFixed(0)} KM)`;
                 showToast(`Route berechnet (${state.routeDistanceKm.toFixed(0)} km)`, 'success');
@@ -1165,6 +1217,8 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             state.routeDistanceKm = 0;
             document.getElementById('dest-input').value = '';
             document.getElementById('btn-clear-route').classList.add('hidden');
+            state.routeScope = 'route';
+            syncRouteScopeUi();
             document.getElementById('list-heading').textContent = 'STATIONEN IN DER NÄHE';
             if (state.routeLayer) { state.map.removeLayer(state.routeLayer); state.routeLayer = null; }
             if (state.destMarker) { state.map.removeLayer(state.destMarker); state.destMarker = null; }
@@ -1389,8 +1443,21 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
                 })
                 .filter(s => {
                     if (hasRoute) {
+                        const scope = state.routeScope || 'route';
+                        if (scope === 'dest') {
+                            const dDest = calculateDistanceKm(s.lat, s.lng, state.destLat, state.destLng);
+                            return dDest <= Math.max(10, radiusKm);
+                        }
+                        if (scope === 'origin') {
+                            return s.distance <= Math.max(10, radiusKm);
+                        }
                         const nearRoute = s.detourKm !== null && s.detourKm <= 2;
                         const towardsDest = isTowardsDestination(s.lat, s.lng);
+                        const targetKm = getTargetSearchDistanceKm();
+                        if (targetKm !== null) {
+                            const windowKm = 25;
+                            return nearRoute && towardsDest && Math.abs(s.distance - targetKm) <= windowKm;
+                        }
                         const withinRadius = s.distance <= Math.max(30, radiusKm);
                         return nearRoute && towardsDest && withinRadius;
                     }
@@ -1899,6 +1966,17 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
             });
 
             (window.lucide && typeof window.lucide.createIcons === "function" ? window.lucide.createIcons() : null);
+            
+            document.querySelectorAll('.route-scope-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.routeScope = btn.dataset.routeScope || 'route';
+                    syncRouteScopeUi();
+                    renderAll();
+                    fetchChargingStations(true);
+                });
+            });
+            syncRouteScopeUi();
+
             requestGeolocation(false);
         });
     </script>
@@ -2304,10 +2382,10 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
         if (typeof showToast === 'function') {
             try { showToast(msg, isErr ? 'error' : 'info'); return; } catch {}
         }
-        let el = document.getElementById('ladestier-v1-11-toast');
+        let el = document.getElementById('ladestier-v1-13-toast');
         if (!el) {
             el = document.createElement('div');
-            el.id = 'ladestier-v1-11-toast';
+            el.id = 'ladestier-v1-13-toast';
             el.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10000;padding:8px 14px;border-radius:10px;font:600 12px/1.25 system-ui,sans-serif;border:2px solid #0A0A0A;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:92vw;';
             document.body.appendChild(el);
         }
@@ -2448,7 +2526,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 
 
     <footer id="ladestier-version-footer" class="w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto">
-        LadeStier · Version V1.11
+        LadeStier · Version V1.13
     </footer>
 
 
@@ -2479,7 +2557,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
 </script>
 
 
-<script id="ladestier-v1-11-guard">
+<script id="ladestier-v1-13-guard">
 (function() {
   window.addEventListener('error', function(ev) {
     if (ev && ev.message && (ev.message.indexOf('map.on is not a function') !== -1 || ev.message.indexOf('Cannot read properties of null') !== -1)) {
@@ -2494,7 +2572,7 @@ html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
       footer.className = 'w-full py-3 px-4 text-center text-[11px] font-display tracking-wider text-neutral-500 border-t border-neutral-200/70 mt-auto';
       document.body.appendChild(footer);
     }
-    footer.textContent = 'LadeStier · Version V1.11';
+    footer.textContent = 'LadeStier · Version V1.13';
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureFooter);
